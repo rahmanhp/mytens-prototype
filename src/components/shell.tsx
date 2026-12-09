@@ -1,0 +1,173 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Bell, BookOpen, CheckCircle2, ChevronDown, Info, LogOut, PencilRuler, RotateCcw, Sparkles } from "lucide-react";
+import { useStore } from "@/lib/store";
+import { ChatDrawer } from "./chat";
+import { cx } from "./ui";
+
+function greetingWord() {
+  const h = new Date().getHours();
+  if (h < 11) return "Semangat Pagi";
+  if (h < 15) return "Semangat Siang";
+  if (h < 18) return "Semangat Sore";
+  return "Semangat Malam";
+}
+
+export function Logo({ light = true }: { light?: boolean }) {
+  return (
+    <span className={cx("text-[15px] font-black tracking-tight", light ? "text-white" : "text-t900")}>
+      My<span className={light ? "text-[#ffc94d]" : "text-p500"}>T</span>EnS
+    </span>
+  );
+}
+
+function Sidebar() {
+  const path = usePathname();
+  const { role } = useStore();
+  const items = [
+    { href: "/katalog", label: "Produk & Solusi", icon: BookOpen, match: (p: string) => p.startsWith("/katalog") || p.startsWith("/produk") },
+    { href: "/asisten", label: "Agent AI", icon: Sparkles, match: (p: string) => p.startsWith("/asisten") },
+    ...(role === "po" ? [{ href: "/cms", label: "CMS Katalog", icon: PencilRuler, match: (p: string) => p.startsWith("/cms") }] : []),
+  ];
+  return (
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[120px] flex-col bg-nav md:flex">
+      <div className="grid h-16 place-items-center">
+        <Logo />
+      </div>
+      <nav className="flex flex-col" aria-label="Menu utama">
+        {items.map((it) => {
+          const active = it.match(path);
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "flex flex-col items-center gap-1.5 px-2 py-4 text-center text-[12px] font-semibold",
+                active ? "bg-white/10 text-[#ffc94d]" : "text-white/70 hover:bg-white/5 hover:text-white",
+              )}
+            >
+              <it.icon size={22} strokeWidth={1.8} aria-hidden />
+              {it.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+}
+
+function UserMenu() {
+  const { user, setRole, reset } = useStore();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const h = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, []);
+  if (!user) return null;
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full p-1 pr-2 hover:bg-t50" aria-expanded={open} aria-haspopup="menu">
+        <span className="grid size-9 place-items-center rounded-full bg-s50 text-xs font-bold text-s500">{user.initials}</span>
+        <ChevronDown size={16} className="text-t500" aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" className="animate-fade-up absolute top-12 right-0 z-50 w-64 overflow-hidden rounded-xl border border-t100 bg-white py-1 shadow-xl">
+          <div className="border-b border-t100 px-4 py-3">
+            <p className="text-sm font-semibold text-t900">{user.name}</p>
+            <p className="text-xs text-t500">
+              {user.title} · NIK {user.nik}
+            </p>
+          </div>
+          <button
+            role="menuitem"
+            onClick={() => {
+              setRole(null);
+              router.push("/login");
+            }}
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-t700 hover:bg-t50"
+          >
+            <LogOut size={16} aria-hidden /> Ganti peran
+          </button>
+          <button
+            role="menuitem"
+            onClick={() => {
+              reset();
+              setOpen(false);
+            }}
+            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-t700 hover:bg-t50"
+          >
+            <RotateCcw size={16} aria-hidden /> Reset data prototipe
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Toast() {
+  const { toast } = useStore();
+  if (!toast) return null;
+  return (
+    <div
+      role="status"
+      className={cx(
+        "animate-fade-up fixed top-5 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl",
+        toast.tone === "success" ? "bg-g500" : "bg-t900",
+      )}
+    >
+      {toast.tone === "success" ? <CheckCircle2 size={18} aria-hidden /> : <Info size={18} aria-hidden />}
+      {toast.text}
+    </div>
+  );
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const { ready, role, user } = useStore();
+  const router = useRouter();
+  useEffect(() => {
+    if (ready && !role) router.replace("/login");
+  }, [ready, role, router]);
+
+  if (!ready || !role || !user) return <div className="min-h-dvh bg-canvas" />;
+
+  return (
+    <div className="min-h-dvh">
+      <Sidebar />
+      <div className="md:pl-[120px]">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-t100 bg-white/95 px-6 backdrop-blur">
+          <div className="flex items-center gap-3">
+            <span className="md:hidden">
+              <Logo light={false} />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-t900">
+                {greetingWord()}, {user.name}
+              </p>
+              <p className="text-xs text-t500">{user.title}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className={cx("hidden rounded-full px-3 py-1 text-xs font-semibold sm:inline-flex", role === "po" ? "bg-s50 text-s500" : "bg-p50 text-p600")}>
+              Login sebagai {user.title}
+            </span>
+            <button aria-label="Notifikasi" className="relative grid size-9 place-items-center rounded-full text-t600 hover:bg-t50">
+              <Bell size={18} aria-hidden />
+              <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-p500" />
+            </button>
+            <UserMenu />
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-[1280px] px-6 pt-6 pb-28">{children}</main>
+      </div>
+      <ChatDrawer />
+      <Toast />
+    </div>
+  );
+}
