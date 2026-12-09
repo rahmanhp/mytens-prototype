@@ -32,10 +32,10 @@ import { PdpEstimator } from "@/components/estimator";
 import { crumbsFor } from "@/components/level-bits";
 import { Button, Card, CardHeader, Chip, Crumbs, cx, Empty, HeroArt, LifecycleTag, Modal, Progress, SourceChip, StatusTag, TypeTag } from "@/components/ui";
 import { COMPONENTS } from "@/data/content";
-import { rupiah } from "@/lib/catalog";
+import { displayContacts, rupiah } from "@/lib/catalog";
 import { LEVEL_SHORT } from "@/lib/fields";
 import { completeness, pathOf, useStore } from "@/lib/store";
-import type { Contact, Doc, Entity } from "@/lib/types";
+import type { Doc, Entity } from "@/lib/types";
 
 const arr = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
 
@@ -59,7 +59,7 @@ function Pdp({ e }: { e: Entity }) {
   const siblings = (l3?.childIds.map(get).filter(Boolean) as Entity[]).filter((x) => x.id !== e.id);
   const c = completeness(e);
   const docs = (Array.isArray(e.values.materials) ? e.values.materials : []) as Doc[];
-  const pic = (Array.isArray(e.values.pic) ? e.values.pic : []) as Contact[];
+  const pic = displayContacts(e);
   const comps = COMPONENTS[e.id];
   const tkdn = typeof e.values.tkdnValue === "number" ? (e.values.tkdnValue as number) : null;
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });

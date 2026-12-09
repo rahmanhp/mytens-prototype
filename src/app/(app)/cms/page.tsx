@@ -44,7 +44,7 @@ export default function CmsHome() {
 
   const count = (s: ApprovalStatus) => all.filter((e) => e.status === s).length;
   const incomplete = all.filter((e) => completeness(e).pct < 100).length;
-  const pageSize = 15;
+  const pageSize = 10;
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const p = Math.min(page, pages - 1);
 

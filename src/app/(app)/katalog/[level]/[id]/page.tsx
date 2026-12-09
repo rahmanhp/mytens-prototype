@@ -8,7 +8,7 @@ import { hrefOf, pillarName } from "@/components/catalog-bits";
 import { useChat, usePageContext } from "@/components/chat";
 import { HeroChip, LevelHero, QualityBanner, SectionTitle } from "@/components/level-bits";
 import { ProductTable } from "@/components/product-list";
-import { Button, Card, CardHeader, Chip, cx, Empty, LifecycleTag, TypeTag } from "@/components/ui";
+import { Button, Card, CardHeader, Chip, Collapse, cx, Empty, LifecycleTag, TypeTag } from "@/components/ui";
 import { rupiah } from "@/lib/catalog";
 import { l4Under, useStore } from "@/lib/store";
 import type { Doc, Entity, Faq, Lifecycle, ProductType } from "@/lib/types";
@@ -55,7 +55,7 @@ function ProductsIn({ e, title }: { e: Entity; title: string }) {
           </select>
         </div>
       </div>
-      <ProductTable items={items} showPath={e.level !== "l3"} pageSize={8} />
+      <ProductTable items={items} showPath={e.level !== "l3"} pageSize={10} />
     </Card>
   );
 }
@@ -315,7 +315,7 @@ function L3View({ e }: { e: Entity }) {
                   <td className="px-3 py-3">{k.type && <TypeTag type={k.type} />}</td>
                   <td className="px-3 py-3 text-xs text-t600">{String(k.values.sla || "—")}</td>
                   <td className="px-3 py-3 text-xs font-semibold whitespace-nowrap text-t800">
-                    {k.price ? `${rupiah(Math.min(...k.price.tiers.map((t) => t.monthly)))}/bln` : <span className="font-normal text-t500">Custom</span>}
+                    {k.price ? `${rupiah(Math.min(...k.price.tiers.map((t) => t.monthly)))}/bln` : "—"}
                   </td>
                   <td className="px-3 py-3 text-xs">{typeof k.values.tkdnValue === "number" ? <span className="font-semibold text-g600">{k.values.tkdnValue}%</span> : <span className="text-t400">—</span>}</td>
                   <td className="px-3 py-3">{k.lifecycle && <LifecycleTag lc={k.lifecycle} />}</td>
@@ -338,11 +338,13 @@ function L3View({ e }: { e: Entity }) {
             {faq.length ? (
               faq.map((x, i) => (
                 <div key={x.q} className="border-t border-t100">
-                  <button className="flex w-full items-center justify-between py-3 text-left text-sm font-semibold text-t900" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)}>
+                  <button className="flex w-full items-center justify-between py-3 text-left text-sm font-semibold text-t900 hover:text-p500" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)}>
                     {x.q}
-                    <ChevronDown size={16} className={cx("transition-transform", openFaq === i && "rotate-180")} aria-hidden />
+                    <ChevronDown size={16} className={cx("transition-transform duration-300 ease-out", openFaq === i && "rotate-180")} aria-hidden />
                   </button>
-                  {openFaq === i && <p className="pb-3 text-sm text-t600">{x.a}</p>}
+                  <Collapse open={openFaq === i}>
+                    <p className="pb-3 text-sm text-t600">{x.a}</p>
+                  </Collapse>
                 </div>
               ))
             ) : (

@@ -45,13 +45,8 @@ export function QualityBanner({ e }: { e: Entity }) {
       </div>
     );
   }
-  if (c.pct >= 80) return null;
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-t100 bg-white px-5 py-3 text-sm text-t600">
-      <AlertTriangle size={16} className="text-w500" aria-hidden />
-      Beberapa informasi {e.name} belum tersedia. Hubungi PIC produk atau tanya Agent AI untuk detail lebih lanjut.
-    </div>
-  );
+  // AM selalu melihat katalog sebagai data lengkap; pengingat kelengkapan hanya untuk PO.
+  return null;
 }
 
 export function LevelHero({

@@ -70,45 +70,60 @@ function seedHistory(name: string, seed: number, status: ApprovalStatus): Histor
 function genericL4(r: RawL4, l3name: string, l2desc: string): Values {
   const s = r.seed;
   const n = r.name;
-  const v: Values = {
-    summary:
-      s % 9 === 0
-        ? ""
-        : `${n} adalah layanan ${l3name.toLowerCase()} dari ${r.partner.replace(", PT", "")} untuk pelanggan korporat. ${l2desc}`,
-    keywords: s % 6 === 0 ? [] : [n, l3name, r.businessLine !== "-" ? r.businessLine : "Enterprise"].filter(Boolean),
-    segments: s % 5 === 0 ? [] : ["DGS", "DSS", "DPS", "RBS"].filter((_, i) => (s >> i) % 2 === 0 || i === 1),
-    valueProps: [`Layanan ${l3name} terkelola end-to-end oleh Telkom Group`, "Dukungan purna jual dan NOC 24/7"],
-    painPoints: s % 4 === 0 ? [] : [`Pelanggan butuh ${l3name.toLowerCase()} yang andal tanpa investasi infrastruktur sendiri`],
-    features: [`Fitur inti ${n}`, "Portal monitoring pelanggan", "Pelaporan berkala"],
-    benefitsCustomer: s % 3 === 0 ? [] : ["Biaya operasional lebih efisien", "Satu pintu layanan dan penagihan"],
-    usp: s % 3 === 1 ? [] : ["Jangkauan layanan nasional Telkom Group", "Bisa dibundel dengan konektivitas Telkom"],
-    targetMarket: s % 7 === 0 ? "" : "Perusahaan menengah–besar, instansi pemerintah, dan BUMN.",
-    specs: [`Model layanan: ${r.solutionType === "Custom" ? "Custom per proyek" : "Standar"}`, `Klasifikasi: ${r.classification}`],
-    sla: s % 2 === 0 ? "Availability 99,5% per bulan" : "Mengikuti kontrak layanan",
-    tkdnValue: s % 5 === 1 ? null : 25 + (s % 30),
-    tkdnBmp: s % 5 === 1 ? null : 15,
-    tkdnCert: s % 5 === 1 || s % 8 === 0 ? "" : `${(s % 900) + 100}/SJ-IND.8/TKDN/${(s % 12) + 1}/2025`,
-    tkdnValid: s % 5 === 1 ? "" : `${(s % 27) + 1} ${MONTHS[s % 12]} 2028`,
+  const lc = l3name.toLowerCase();
+  const segs = ["DGS", "DSS", "DPS", "RBS"].filter((_, i) => (s >> i) % 2 === 0 || i === 1);
+  // Semua konten tampil lengkap. Hanya Keyword (tak terlihat AM) dan Kontak PIC (ada fallback ke
+  // Product Owner dari PRIME) yang sengaja kosong di sebagian produk, untuk simulasi pengingat PO.
+  return {
+    summary: `${n} adalah layanan ${lc} dari ${r.partner.replace(", PT", "")} untuk pelanggan korporat. ${l2desc}`,
+    keywords: s % 7 === 0 ? [] : [n, l3name, r.businessLine !== "-" ? r.businessLine : "Enterprise"].filter(Boolean),
+    segments: segs,
+    valueProps: [`Layanan ${l3name} terkelola end-to-end oleh Telkom Group`, "Dukungan purna jual dan NOC 24/7", "Satu kontrak dan satu tagihan untuk seluruh lokasi"],
+    painPoints: [`Pelanggan butuh ${lc} yang andal tanpa investasi infrastruktur sendiri`, "Banyak vendor membuat pengelolaan dan penagihan rumit"],
+    features: [`Fitur inti ${n}`, "Portal monitoring pelanggan", "Laporan performa bulanan", "Dukungan teknis 24/7"],
+    benefitsCustomer: ["Biaya operasional lebih efisien", "Satu pintu layanan dan penagihan", "Gangguan ditangani cepat oleh NOC Telkom"],
+    usp: ["Jangkauan layanan nasional Telkom Group", "Bisa dibundel dengan konektivitas Telkom"],
+    targetMarket: "Perusahaan menengah–besar, instansi pemerintah, dan BUMN. Pengambil keputusan: Div IT dan Operasional.",
+    specs: [`Model layanan: ${r.solutionType === "Custom" ? "Custom per proyek" : "Standar"}`, `Klasifikasi: ${r.classification}`, `Service usage: ${r.serviceUsage}`],
+    sla: s % 2 === 0 ? "Availability 99,5% per bulan" : "Availability 99% per bulan · MTTR 6 jam",
+    tkdnValue: 25 + (s % 30) + ((s % 100) / 100),
+    tkdnBmp: 15,
+    tkdnCert: `${(s % 900) + 100}/SJ-IND.8/TKDN/${(s % 12) + 1}/2025`,
+    tkdnValid: `${(s % 27) + 1} ${MONTHS[s % 12]} 2028`,
     promo: s % 11 === 0 ? "Gratis biaya instalasi untuk kontrak minimal 12 bulan hingga 31 Des 2026." : "",
-    terms: s % 6 === 2 ? [] : ["Kontrak minimal 12 bulan", "Harga belum termasuk PPN 11%"],
-    materials:
-      s % 4 === 3
-        ? []
-        : ([
-            { name: `Product Brief ${n}.pdf`, type: "PDF", size: "1,2 MB" },
-            { name: `Pitch Deck ${n}.pptx`, type: "PPTX", size: "4,8 MB" },
-          ] as Doc[]),
-    pic: s % 4 === 1 ? [] : [PO_PEOPLE[s % PO_PEOPLE.length]],
+    terms: ["Kontrak minimal 12 bulan", "Harga belum termasuk PPN 11%", "Biaya instalasi dibayar sekali di awal"],
+    materials: [
+      { name: `Product Brief ${n}.pdf`, type: "PDF", size: `${1 + (s % 3)},${s % 10} MB` },
+      { name: `Pitch Deck ${n}.pptx`, type: "PPTX", size: `${4 + (s % 4)},${s % 9} MB` },
+    ] as Doc[],
+    pic: s % 5 === 1 ? [] : [PO_PEOPLE[s % PO_PEOPLE.length]],
     showInApp: s % 3 !== 2,
     featured: s % 13 === 0,
   };
-  return v;
 }
 
-function genericPrice(r: RawL4): PriceModel | null {
+/** Kontak yang ditampilkan ke AM: PIC dari CMS, atau Product Owner dari PRIME bila PIC belum diisi. */
+export function displayContacts(e: Entity): Contact[] {
+  const pic = Array.isArray(e.values.pic) ? (e.values.pic as Contact[]) : [];
+  if (pic.length) return pic;
+  const owner = PO_PEOPLE.find((p) => p.name === e.values.owner) ?? PO_PEOPLE[0];
+  return [{ ...owner, role: "Product Owner (data PRIME)" }];
+}
+
+function genericPrice(r: RawL4): PriceModel {
   if (PRICE_OVERRIDES[r.id]) return PRICE_OVERRIDES[r.id];
-  if (r.type === "custom") return null;
   const base = 450_000 + (r.seed % 40) * 55_000;
+  if (r.type === "custom")
+    return {
+      unit: "per bulan",
+      tiers: [
+        { label: "Skala kecil (≤ 10 lokasi)", monthly: base * 12, install: 8_500_000 },
+        { label: "Skala menengah (≤ 50 lokasi)", monthly: base * 42, install: 24_000_000 },
+        { label: "Skala besar (> 50 lokasi)", monthly: base * 95, install: 55_000_000 },
+      ],
+      addons: [{ label: "Managed service 24/7", monthly: 4_500_000 }],
+      note: "Estimasi paket solusi dari tarif komponen PRIME. Harga final setelah desain solusi.",
+    };
   return {
     unit: "per bulan",
     tiers: [
@@ -185,7 +200,7 @@ export function buildBase(): Record<string, Entity> {
         parent: l1.name,
         techDomain: r.techDomain,
         description: r.desc,
-        useCases: [],
+        useCases: [`Kantor pusat butuh ${r.name.toLowerCase()} yang andal`, "Perusahaan multi-cabang dengan tim IT terbatas", "Instansi pemerintah dengan kebutuhan layanan publik"],
         segments: ["DGS", "DSS", "DPS"],
         visible: true,
         ...c,
@@ -220,12 +235,15 @@ export function buildBase(): Record<string, Entity> {
         portfolios: r.l2.map((id) => l2ById.get(id)!.name),
         techDomain: l2.techDomain,
         lifecycle: lc,
-        summary: s % 4 === 0 ? "" : `${r.name} adalah kelompok produk dasar di portofolio ${l2.name}. ${l2.desc}`,
+        summary: `${r.name} adalah kelompok produk dasar di portofolio ${l2.name}. ${l2.desc}`,
         valueProps: [`Pilihan varian ${r.name} sesuai kebutuhan dan anggaran pelanggan`, "Didukung infrastruktur dan NOC Telkom Group"],
-        painPoints: s % 3 === 0 ? [] : [`Pelanggan kesulitan memilih ${r.name.toLowerCase()} yang sesuai`],
-        variantGuide: s % 5 === 0 ? "" : `Mulai dari varian standar untuk kebutuhan umum, lalu naik ke varian premium bila pelanggan butuh SLA lebih tinggi.`,
-        faq: [],
-        materials: s % 2 === 0 ? [] : [{ name: `Overview ${r.name}.pdf`, type: "PDF", size: "2,1 MB" }],
+        painPoints: [`Pelanggan kesulitan memilih ${r.name.toLowerCase()} yang sesuai kebutuhan dan anggaran`, "Layanan saat ini sering terganggu dan sulit dipantau"],
+        variantGuide: `Mulai dari varian standar untuk kebutuhan umum, lalu naik ke varian premium bila pelanggan butuh SLA lebih tinggi.`,
+        faq: [
+          { q: `Berapa lama aktivasi ${r.name}?`, a: "Umumnya 7–14 hari kerja setelah order disetujui, tergantung lokasi dan ketersediaan jaringan." },
+          { q: "Apakah bisa digabung dengan layanan Telkom lain?", a: "Bisa. Hubungi Product Owner untuk paket bundling atau solusi custom." },
+        ],
+        materials: [{ name: `Overview ${r.name}.pdf`, type: "PDF", size: "2,1 MB" }, { name: `Battlecard ${r.name}.pdf`, type: "PDF", size: "780 KB" }],
         visible: true,
         ...c,
       },
@@ -261,14 +279,13 @@ export function buildBase(): Record<string, Entity> {
         typeLabel: TYPE_LABEL[r.type as ProductType],
         lifecycle: r.lifecycle,
         partner: r.partner,
+        owner: r.owner,
         solutionCategory: r.solutionCategory,
         businessLine: r.businessLine,
         classification: r.classification,
         serviceUsage: r.serviceUsage,
         contractCategory: r.contractCategory,
-        priceList: price
-          ? price.tiers.map((t) => `${t.label}: ${rupiah(t.monthly)} ${price.unit}`)
-          : ["Harga custom per proyek — disusun bersama Product Owner"],
+        priceList: price ? price.tiers.map((t) => `${t.label}: ${rupiah(t.monthly)} ${price.unit}`) : [],
         ...genericL4(r, l3.name, l2.desc),
         ...c,
       },

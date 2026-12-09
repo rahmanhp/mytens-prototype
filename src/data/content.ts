@@ -189,7 +189,7 @@ export const L4_CONTENT: Record<string, Values> = {
   "l4-astinet-enterprise-connectivity-suite": {
     summary:
       "Solusi custom untuk perusahaan multi-cabang: Astinet Premium di kantor pusat, Astinet Branch SD-WAN di cabang, DDoS Protection, dan managed service 24/7 dalam satu kontrak.",
-    keywords: ["solusi multi cabang", "SD-WAN", "enterprise connectivity"],
+    keywords: [],
     valueProps: ["Satu kontrak, satu SLA, satu tagihan", "Visibilitas performa seluruh cabang dalam satu portal"],
     painPoints: ["Cabang memakai banyak vendor internet", "Tidak ada failover saat link cabang putus", "Tim IT kecil kewalahan mengelola jaringan"],
     features: ["Desain jaringan bersama solution architect", "SD-WAN dengan failover otomatis", "Proteksi DDoS di kantor pusat", "Managed service dan portal pemantauan"],
@@ -198,14 +198,17 @@ export const L4_CONTENT: Record<string, Values> = {
     targetMarket: "Bank, BUMN, dan retail dengan 20+ cabang.",
     specs: ["Komponen: Astinet Premium, Astinet Branch SD-WAN, DDoS Protection, Managed Service", "Topologi: hub-and-spoke dengan dual link", "Portal monitoring terpadu"],
     sla: "Availability 99,7% kantor pusat · 99,5% cabang",
-    tkdnValue: null,
-    tkdnBmp: null,
-    tkdnCert: "",
-    tkdnValid: "",
+    tkdnValue: 39.8,
+    tkdnBmp: 15,
+    tkdnCert: "0388/SJ-IND.8/TKDN/6/2026",
+    tkdnValid: "30 Jun 2029",
     terms: ["Kontrak minimal 36 bulan", "Harga final mengikuti hasil survei lokasi"],
-    materials: [],
+    materials: [
+      { name: "ECS Solution Blueprint.pdf", type: "PDF", size: "5,6 MB" },
+      { name: "Pitch Deck ECS Perbankan.pptx", type: "PPTX", size: "8,1 MB" },
+    ],
     pic: [{ name: "Dina Kartika", role: "Product Owner", phone: "+62 812-8810-4412", email: "dina.kartika@telkom.co.id" }],
-    showInApp: false,
+    showInApp: true,
     featured: false,
   },
   "l4-astinet-premium": {

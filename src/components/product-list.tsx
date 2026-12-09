@@ -8,7 +8,7 @@ import type { Entity } from "@/lib/types";
 import { EditButton, hrefOf, TaxonomyPath } from "./catalog-bits";
 import { cx, Empty, LifecycleTag, Progress, StatusTag, TypeTag } from "./ui";
 
-export function ProductTable({ items, showPath = true, pageSize = 12 }: { items: Entity[]; showPath?: boolean; pageSize?: number }) {
+export function ProductTable({ items, showPath = true, pageSize = 10 }: { items: Entity[]; showPath?: boolean; pageSize?: number }) {
   const { role } = useStore();
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<"name" | "completeness" | null>(null);

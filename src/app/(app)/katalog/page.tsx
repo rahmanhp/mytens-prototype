@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Boxes,
-  ChevronDown,
   ChevronRight,
   Download,
   LayoutGrid,
@@ -22,7 +21,7 @@ import {
 import { DownloadModal, hrefOf } from "@/components/catalog-bits";
 import { usePageContext, useChat } from "@/components/chat";
 import { ProductTable } from "@/components/product-list";
-import { Button, Card, Chip, cx, HeroArt, Modal, Toggle } from "@/components/ui";
+import { Button, Card, Chip, Collapse, cx, HeroArt, Modal, Toggle } from "@/components/ui";
 import { PILLARS, PILLAR_NAME } from "@/lib/catalog";
 import { completeness, l4Under, useStore } from "@/lib/store";
 import type { ApprovalStatus, Entity, Lifecycle, ProductType } from "@/lib/types";
@@ -341,57 +340,87 @@ function PortfolioCard({ e, seed }: { e: Entity; seed: number }) {
   );
 }
 
+interface TreeCtx {
+  open: Record<string, boolean>;
+  toggle: (id: string) => void;
+  count: (e: Entity) => number;
+  get: (id: string) => Entity | undefined;
+  filtered: Set<string>;
+  searching: boolean;
+}
+
+const LEVEL_TAG: Record<string, string> = { l1: "L1", l2: "L2", l3: "L3", l4: "L4" };
+
+/** Satu baris pohon: chevron untuk buka/tutup, seluruh sisa baris bisa diklik ke halaman levelnya. */
+function TreeRow({ e, depth, ctx }: { e: Entity; depth: number; ctx: TreeCtx }) {
+  const n = ctx.count(e);
+  if (ctx.searching && n === 0) return null;
+  const isOpen = !!ctx.open[e.id] || (ctx.searching && depth < 3);
+  const kids = (e.childIds.map(ctx.get).filter(Boolean) as Entity[]).filter((k) => k.level !== "l4" || !ctx.searching || ctx.filtered.has(k.id));
+  const isLeaf = e.level === "l4";
+  return (
+    <li>
+      <div className={cx("group flex items-center rounded-xl transition-colors hover:bg-p25", depth === 0 ? "min-h-12" : "min-h-10")} style={{ paddingLeft: 8 + depth * 28 }}>
+        {isLeaf ? (
+          <span className="size-8 shrink-0" />
+        ) : (
+          <button
+            aria-label={isOpen ? `Tutup ${e.name}` : `Buka ${e.name}`}
+            aria-expanded={isOpen}
+            onClick={() => ctx.toggle(e.id)}
+            className="grid size-8 shrink-0 place-items-center rounded-full text-t500 hover:bg-white hover:text-p500 focus-visible:outline-2 focus-visible:outline-s500"
+          >
+            <ChevronRight size={16} className={cx("transition-transform duration-300 ease-out", isOpen && "rotate-90")} aria-hidden />
+          </button>
+        )}
+        <Link href={hrefOf(e)} className="flex min-w-0 flex-1 items-center gap-2 self-stretch py-2 pr-3 pl-1 focus-visible:outline-2 focus-visible:outline-s500">
+          <span className="w-7 shrink-0 text-[10px] font-bold text-t400">{LEVEL_TAG[e.level]}</span>
+          <span className={cx("truncate group-hover:text-p500", depth === 0 ? "font-semibold text-t900" : isLeaf ? "text-sm text-t700" : "text-t800")}>{e.name}</span>
+          {!isLeaf && <span className="shrink-0 rounded-md bg-t50 px-2 py-0.5 text-[11px] text-t500 tabular-nums group-hover:bg-white">{n} produk</span>}
+          {e.level === "l3" && e.parentIds.length > 1 && <span className="shrink-0 rounded-md bg-i25 px-2 py-0.5 text-[11px] text-i500">muncul di {e.parentIds.length} portofolio</span>}
+          <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-p500 opacity-0 transition-opacity group-hover:opacity-100">
+            Buka {LEVEL_TAG[e.level]} <ArrowRight size={14} aria-hidden />
+          </span>
+        </Link>
+      </div>
+      {!isLeaf && (
+        <Collapse open={isOpen}>
+          <ul>
+            {kids.map((k) => (
+              <TreeRow key={k.id} e={k} depth={depth + 1} ctx={ctx} />
+            ))}
+          </ul>
+        </Collapse>
+      )}
+    </li>
+  );
+}
+
 function TreeView({ l1s, filtered, searching }: { l1s: Entity[]; filtered: Set<string>; searching: boolean }) {
   const { get, all } = useStore();
   const [open, setOpen] = useState<Record<string, boolean>>({ "l1-enterprise-connectivity": true, "l2-internet-dedicated": true, "l3-astinet": true });
-  const toggle = (id: string) => setOpen((o) => ({ ...o, [id]: !o[id] }));
-  const count = (e: Entity) => l4Under(all, e).filter((x) => !searching || filtered.has(x.id)).length;
-
-  const Row = ({ e, depth }: { e: Entity; depth: number }) => {
-    const n = count(e);
-    if (searching && n === 0) return null;
-    const isOpen = open[e.id] || (searching && depth < 3);
-    const kids = e.childIds.map(get).filter(Boolean) as Entity[];
-    const levelTag = { l1: "L1", l2: "L2", l3: "L3", l4: "L4" }[e.level];
-    return (
-      <li>
-        <div className={cx("flex items-center gap-2 rounded-lg py-2 pr-3 hover:bg-t25", depth === 0 && "py-2.5")} style={{ paddingLeft: 12 + depth * 28 }}>
-          <button aria-label={isOpen ? `Tutup ${e.name}` : `Buka ${e.name}`} aria-expanded={isOpen} onClick={() => toggle(e.id)} className="grid size-6 place-items-center rounded-full text-t500 hover:bg-t100">
-            {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-          </button>
-          <span className="w-7 text-[10px] font-bold text-t400">{levelTag}</span>
-          <Link href={hrefOf(e)} className={cx("hover:text-p500 hover:underline", depth === 0 ? "font-semibold text-t900" : "text-t800")}>
-            {e.name}
-          </Link>
-          <span className="rounded-md bg-t50 px-2 py-0.5 text-[11px] text-t500 tabular-nums">{n} produk</span>
-          {e.level === "l3" && e.parentIds.length > 1 && <span className="rounded-md bg-i25 px-2 py-0.5 text-[11px] text-i500">muncul di {e.parentIds.length} portofolio</span>}
-        </div>
-        {isOpen && (
-          <ul>
-            {e.level === "l3"
-              ? kids
-                  .filter((k) => !searching || filtered.has(k.id))
-                  .map((k) => (
-                    <li key={k.id}>
-                      <Link href={hrefOf(k)} className="group flex items-center gap-2 rounded-lg py-2 pr-3 text-sm hover:bg-p25" style={{ paddingLeft: 12 + (depth + 1) * 28 + 32 }}>
-                        <span className="w-7 text-[10px] font-bold text-t400">L4</span>
-                        <span className="flex-1 text-t700 group-hover:text-p500">{k.name}</span>
-                        <ChevronRight size={15} className="text-t300 group-hover:text-p500" aria-hidden />
-                      </Link>
-                    </li>
-                  ))
-              : kids.map((k) => <Row key={k.id} e={k} depth={depth + 1} />)}
-          </ul>
-        )}
-      </li>
-    );
+  const ctx: TreeCtx = {
+    open,
+    toggle: (id) => setOpen((o) => ({ ...o, [id]: !o[id] })),
+    count: (e) => l4Under(all, e).filter((x) => !searching || filtered.has(x.id)).length,
+    get,
+    filtered,
+    searching,
   };
-
+  const allIds = all.filter((e) => e.level !== "l4").map((e) => e.id);
   return (
     <Card className="p-3">
+      <div className="flex justify-end gap-2 px-2 pb-2">
+        <button onClick={() => setOpen(Object.fromEntries(allIds.map((i) => [i, true])))} className="rounded-full px-3 py-1.5 text-xs font-semibold text-t600 hover:bg-t50">
+          Buka semua
+        </button>
+        <button onClick={() => setOpen({})} className="rounded-full px-3 py-1.5 text-xs font-semibold text-t600 hover:bg-t50">
+          Tutup semua
+        </button>
+      </div>
       <ul className="divide-y divide-t50">
         {l1s.map((e) => (
-          <Row key={e.id} e={e} depth={0} />
+          <TreeRow key={e.id} e={e} depth={0} ctx={ctx} />
         ))}
       </ul>
     </Card>

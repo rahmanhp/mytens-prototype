@@ -53,8 +53,8 @@ const SCRIPTS: Record<"am" | "po", { title: string; desc: string; steps: Step[] 
       title: "Solusi custom belum lengkap",
       desc: "Astinet Enterprise Connectivity Suite",
       steps: [
-        { label: "Bantu isi Nilai TKDN", intent: "po.fill", arg: "tkdnValue", page: { kind: "l4", id: "l4-astinet-enterprise-connectivity-suite" } },
-        { label: "Isi data berikutnya", intent: "po.next", arg: "tkdnValue", page: { kind: "l4", id: "l4-astinet-enterprise-connectivity-suite" } },
+        { label: "Bantu isi Keyword SEO/SEM", intent: "po.fill", arg: "keywords", page: { kind: "l4", id: "l4-astinet-enterprise-connectivity-suite" } },
+        { label: "Kenapa ini penting?", intent: "po.why", page: { kind: "l4", id: "l4-astinet-enterprise-connectivity-suite" } },
       ],
     },
     {
