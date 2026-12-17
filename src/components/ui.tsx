@@ -81,9 +81,9 @@ export function IconButton({
   );
 }
 
-export function Card({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) {
+export function Card({ children, className, ...rest }: { children: React.ReactNode; className?: string } & React.HTMLAttributes<HTMLElement> & { "data-testid"?: string }) {
   return (
-    <section id={id} className={cx("rounded-2xl border border-t100 bg-white", className)}>
+    <section {...rest} className={cx("rounded-2xl border border-t100 bg-white", className)}>
       {children}
     </section>
   );

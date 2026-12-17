@@ -1,8 +1,8 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock3, Eye, History, Lock, Send, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleAlert, Clock3, Eye, History, Lock, Send, ShieldCheck } from "lucide-react";
 import { DcsModal, hrefOf } from "@/components/catalog-bits";
 import { useChat, usePageContext } from "@/components/chat";
 import { FieldRow } from "@/components/field-editors";
@@ -31,7 +31,12 @@ function Editor({ e }: { e: Entity }) {
   const [values, setValues] = useState<Values>(() => ({ ...e.values, ...(draft ?? {}) }));
   const [dirty, setDirty] = useState(false);
   const [showErrors, setShowErrors] = useState(e.status === "Dikembalikan");
-  const [modal, setModal] = useState<"" | "history" | "submit" | "dcs">(e.source === "DCS" ? "dcs" : "");
+  const [modal, setModal] = useState<"" | "history" | "submit" | "dcs" | "discard">(e.source === "DCS" ? "dcs" : "");
+  const [submitError, setSubmitError] = useState(false);
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  const router = useRouter();
+  const waiting = e.status === "Menunggu Review";
+  const initial = useRef<Values>({ ...e.values, ...(draft ?? {}) });
   const [note, setNote] = useState("");
   const lastDraft = useRef(draft);
 
@@ -51,10 +56,37 @@ function Editor({ e }: { e: Entity }) {
   const groupMissing = (g: string) => missing.filter((f) => f.group === g).length;
   const returnedNote = e.status === "Dikembalikan" ? e.history.find((h) => h.note)?.note : undefined;
   const readOnly = e.source === "DCS";
+  const locked = readOnly || waiting;
+  const changedFields = fields.filter((f) => f.source === "CMS" && JSON.stringify(values[f.key] ?? null) !== JSON.stringify(initial.current[f.key] ?? null));
+
+  // Konfirmasi sebelum meninggalkan halaman bila ada perubahan yang belum disimpan.
+  useEffect(() => {
+    if (!dirty) return;
+    const onClick = (ev: MouseEvent) => {
+      const a = (ev.target as HTMLElement | null)?.closest("a");
+      if (!a || a.target === "_blank" || ev.metaKey || ev.ctrlKey) return;
+      const href = a.getAttribute("href");
+      if (!href || href.startsWith("#") || href === window.location.pathname) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      setLeaveTo(href);
+      setModal("discard");
+    };
+    const onUnload = (ev: BeforeUnloadEvent) => {
+      ev.preventDefault();
+    };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("beforeunload", onUnload);
+    };
+  }, [dirty]);
 
   const setField = (k: string, v: FieldValue) => {
     setValues((s) => ({ ...s, [k]: v }));
     setDirty(true);
+    setSubmitError(false);
   };
   const clean = () => {
     // drop empty list rows before saving
@@ -86,15 +118,26 @@ function Editor({ e }: { e: Entity }) {
         </div>
       </div>
 
-      {e.status === "Menunggu Review" && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-i50 bg-i25 px-5 py-3.5 text-sm text-t700">
+      {waiting && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-i50 bg-i25 px-5 py-3.5 text-sm text-t700">
           <Clock3 size={18} className="text-i500" aria-hidden />
           <span className="flex-1">
-            <strong className="text-t900">Menunggu review Approver Catalog Management.</strong> Perubahan belum tayang di katalog sampai disetujui.
+            <strong className="text-t900">Menunggu review Approver Catalog Management.</strong> Form dikunci selama review dan perubahan belum tayang di katalog
+            sampai disetujui.
           </span>
           <Button size="sm" variant="dark" icon={ShieldCheck} onClick={() => approve(e.id)}>
             Simulasikan disetujui
           </Button>
+        </div>
+      )}
+
+      {submitError && missing.length > 0 && (
+        <div role="alert" className="flex gap-3 rounded-2xl border border-p100 bg-p25 px-5 py-3.5 text-sm text-t700">
+          <CircleAlert size={18} className="mt-0.5 shrink-0 text-p500" aria-hidden />
+          <span>
+            <strong className="text-t900">Pengajuan belum bisa dikirim.</strong> Masih ada {missing.length} konten wajib yang belum diisi:{" "}
+            {missing.map((m) => m.label).join(", ")}. Lengkapi field yang ditandai merah, lalu ajukan lagi.
+          </span>
         </div>
       )}
 
@@ -179,7 +222,7 @@ function Editor({ e }: { e: Entity }) {
               </button>
             ))}
           </div>
-          <fieldset disabled={readOnly} className="space-y-3 p-5">
+          <fieldset disabled={locked} className="space-y-3 p-5">
             {fields.some((f) => f.group === tab && f.source === "PRIME") && (
               <div className="rounded-2xl border border-s50 bg-s25/60 p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -234,10 +277,14 @@ function Editor({ e }: { e: Entity }) {
       {/* Sticky actions */}
       {!readOnly && (
         <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-t100 bg-white/95 px-5 py-3 shadow-lg backdrop-blur lg:ml-[320px]">
-          <span className="mr-auto text-xs text-t500">{dirty ? "Ada perubahan yang belum disimpan" : draft ? "Draft tersimpan" : "Tidak ada perubahan"}</span>
+          <span className="mr-auto text-xs text-t500">
+            {waiting ? "Sedang ditinjau Approver · tombol aktif lagi setelah ada keputusan" : dirty ? "Ada perubahan yang belum disimpan" : draft ? "Draft tersimpan" : "Tidak ada perubahan"}
+          </span>
           <Button
+            disabled={waiting}
             onClick={() => {
               saveDraft(e.id, clean());
+              initial.current = clean();
               setDirty(false);
             }}
           >
@@ -245,10 +292,13 @@ function Editor({ e }: { e: Entity }) {
           </Button>
           <Button
             variant="primary"
-            icon={Send}
+            icon={waiting ? Clock3 : Send}
+            disabled={waiting}
             onClick={() => {
               setShowErrors(true);
               if (missing.length) {
+                setSubmitError(true);
+                window.scrollTo({ top: 0, behavior: "smooth" });
                 const g = groups.find((x) => groupMissing(x));
                 if (g) setTab(g);
                 return;
@@ -256,7 +306,7 @@ function Editor({ e }: { e: Entity }) {
               setModal("submit");
             }}
           >
-            Ajukan
+            {waiting ? "Menunggu Review" : "Ajukan"}
           </Button>
         </div>
       )}
@@ -264,7 +314,7 @@ function Editor({ e }: { e: Entity }) {
       <Modal
         open={modal === "submit"}
         onClose={() => setModal("")}
-        title="Ajukan perubahan"
+        title="Ajukan Perubahan"
         footer={
           <>
             <Button onClick={() => setModal("")}>Batal</Button>
@@ -273,17 +323,19 @@ function Editor({ e }: { e: Entity }) {
               icon={Send}
               onClick={() => {
                 submit(e.id, clean(), note || undefined);
+                initial.current = clean();
                 setDirty(false);
                 setModal("");
               }}
             >
-              Ajukan ke Approver
+              Kirim Pengajuan
             </Button>
           </>
         }
       >
         <p className="text-sm text-t600">
-          Perubahan <strong className="text-t900">{e.name}</strong> akan ditinjau Approver Catalog Management. Setelah disetujui, halaman {LEVEL_SHORT[e.level]} di katalog langsung memakai data baru.
+          Perubahan produk {e.name} akan ditinjau oleh <strong className="text-t900">Approver Catalog Management</strong>. Halaman {LEVEL_SHORT[e.level]} di katalog
+          diperbarui dengan data baru setelah pengajuan disetujui.
         </p>
         <label className="mt-4 block text-sm font-semibold text-t900">
           Catatan untuk Approver (opsional)
@@ -305,6 +357,51 @@ function Editor({ e }: { e: Entity }) {
             </li>
           ))}
         </ol>
+      </Modal>
+
+      <Modal
+        open={modal === "discard"}
+        onClose={() => setModal("")}
+        title="Konfirmasi Perubahan?"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setDirty(false);
+                setModal("");
+                if (leaveTo) setTimeout(() => router.push(leaveTo), 0);
+              }}
+            >
+              Batalkan Perubahan
+            </Button>
+            <Button
+              onClick={() => {
+                saveDraft(e.id, clean());
+                setDirty(false);
+                setModal("");
+                if (leaveTo) setTimeout(() => router.push(leaveTo), 0);
+              }}
+            >
+              Simpan Draft
+            </Button>
+            <Button variant="primary" onClick={() => setModal("")}>
+              Tetap di Halaman Ini
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-t600">Perubahan yang belum disimpan akan dibatalkan jika kamu keluar dari halaman ini.</p>
+        {changedFields.length > 0 && (
+          <>
+            <p className="mt-4 text-sm font-semibold text-t900">Perubahan yang dilakukan:</p>
+            <ul className="mt-2 space-y-1 text-sm text-t700">
+              {changedFields.map((f) => (
+                <li key={f.key}>• {f.label}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </Modal>
 
       <DcsModal open={modal === "dcs"} onClose={() => setModal("")} name={e.name} />

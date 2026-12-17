@@ -84,7 +84,7 @@ export default function CmsHome() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-t100 px-5 py-3">
           <div className="flex flex-wrap gap-1" role="tablist" aria-label="Level taksonomi">
-            {(["", "l1", "l2", "l3", "l4"] as const).map((l) => (
+            {(["", "l0", "l1", "l2", "l3", "l4"] as const).map((l) => (
               <button
                 key={l}
                 role="tab"
@@ -103,7 +103,7 @@ export default function CmsHome() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex h-9 items-center gap-2 rounded-full border border-t200 px-3">
               <Search size={15} className="text-t400" aria-hidden />
-              <input aria-label="Cari" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama atau ID…" className="w-44 bg-transparent text-sm outline-none" />
+              <input aria-label="Cari" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Masukkan nama, ID, atau kata kunci produk" className="w-72 bg-transparent text-sm outline-none" />
             </div>
             <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as ApprovalStatus | "")} className="h-9 rounded-full border border-t200 bg-white px-3 text-sm">
               <option value="">Semua status</option>
@@ -143,7 +143,7 @@ export default function CmsHome() {
                           {e.name}
                         </Link>
                         <p className="text-xs text-t400">{String(e.values.productId ?? e.values.code)}</p>
-                        {e.level !== "l1" && (
+                        {e.level !== "l0" && (
                           <div className="mt-0.5">
                             <TaxonomyPath e={e} />
                           </div>
@@ -184,7 +184,22 @@ export default function CmsHome() {
             </table>
           </div>
         ) : (
-          <Empty title="Tidak ada item" desc="Ubah filter atau kata kunci pencarian." />
+          <Empty
+            title="Item Tidak Ditemukan"
+            desc="Silakan periksa filter atau kata kunci yang kamu masukkan."
+            action={
+              <Button
+                onClick={() => {
+                  setQ("");
+                  setStatus("");
+                  setLevel("");
+                  setOnlyIncomplete(false);
+                }}
+              >
+                Reset Pencarian
+              </Button>
+            }
+          />
         )}
         <div className="flex items-center justify-between px-5 py-3 text-xs text-t500">
           <span>{rows.length} item</span>

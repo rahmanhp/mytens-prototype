@@ -1,6 +1,7 @@
 import raw from "@/data/taxonomy.json";
 import { L1_CONTENT, L2_CONTENT, L3_CONTENT, L4_CONTENT, PRICE_OVERRIDES } from "@/data/content";
 import type {
+  ProductCard,
   ApprovalStatus,
   Contact,
   Doc,
@@ -13,12 +14,15 @@ import type {
   Values,
 } from "./types";
 
+type RawL0 = (typeof raw.pillars)[number];
 type RawL1 = (typeof raw.l1)[number];
 type RawL2 = (typeof raw.l2)[number];
 type RawL3 = (typeof raw.l3)[number];
 type RawL4 = (typeof raw.l4)[number];
 
-export const PILLARS = raw.pillars;
+export const PILLARS: RawL0[] = raw.pillars;
+/** Nama ramah pelanggan untuk Business Portfolio (L1), dipakai di tampilan AM. */
+export const L1_FRIENDLY: Record<string, string> = Object.fromEntries(raw.l1.map((x) => [x.id, x.displayName]));
 export const PILLAR_NAME: Record<string, string> = Object.fromEntries(raw.pillars.map((p) => [p.id, p.name]));
 export const TYPE_LABEL: Record<ProductType, string> = {
   single: "Single",
@@ -75,7 +79,7 @@ function genericL4(r: RawL4, l3name: string, l2desc: string): Values {
   // Semua konten tampil lengkap. Hanya Keyword (tak terlihat AM) dan Kontak PIC (ada fallback ke
   // Product Owner dari PRIME) yang sengaja kosong di sebagian produk, untuk simulasi pengingat PO.
   return {
-    summary: `${n} adalah layanan ${lc} dari ${r.partner.replace(", PT", "")} untuk pelanggan korporat. ${l2desc}`,
+    summary: `${r.card.desc} ${l2desc}`,
     keywords: s % 7 === 0 ? [] : [n, l3name, r.businessLine !== "-" ? r.businessLine : "Enterprise"].filter(Boolean),
     segments: segs,
     valueProps: [`Layanan ${l3name} terkelola end-to-end oleh Telkom Group`, "Dukungan purna jual dan NOC 24/7", "Satu kontrak dan satu tagihan untuk seluruh lokasi"],
@@ -84,7 +88,7 @@ function genericL4(r: RawL4, l3name: string, l2desc: string): Values {
     benefitsCustomer: ["Biaya operasional lebih efisien", "Satu pintu layanan dan penagihan", "Gangguan ditangani cepat oleh NOC Telkom"],
     usp: ["Jangkauan layanan nasional Telkom Group", "Bisa dibundel dengan konektivitas Telkom"],
     targetMarket: "Perusahaan menengah–besar, instansi pemerintah, dan BUMN. Pengambil keputusan: Div IT dan Operasional.",
-    specs: [`Model layanan: ${r.solutionType === "Custom" ? "Custom per proyek" : "Standar"}`, `Klasifikasi: ${r.classification}`, `Service usage: ${r.serviceUsage}`],
+    specs: [`Model layanan: ${r.solutionType === "Custom" ? "Custom per proyek" : "Standar"}`, `Technology Domain: ${r.techDomain}`, `Klasifikasi: ${r.classification}`, `Service usage: ${r.serviceUsage}`],
     sla: s % 2 === 0 ? "Availability 99,5% per bulan" : "Availability 99% per bulan · MTTR 6 jam",
     tkdnValue: 25 + (s % 30) + ((s % 100) / 100),
     tkdnBmp: 15,
@@ -110,28 +114,33 @@ export function displayContacts(e: Entity): Contact[] {
   return [{ ...owner, role: "Product Owner (data PRIME)" }];
 }
 
-function genericPrice(r: RawL4): PriceModel {
+function genericPrice(r: RawL4): PriceModel | null {
   if (PRICE_OVERRIDES[r.id]) return PRICE_OVERRIDES[r.id];
-  const base = 450_000 + (r.seed % 40) * 55_000;
+  const base = r.card.price;
+  if (base === null || base === 0) return null;
+  const unit = r.card.unit;
+  const round = (n: number) => (n >= 1_000_000 ? Math.round(n / 50_000) * 50_000 : n >= 10_000 ? Math.round(n / 5_000) * 5_000 : Math.round(n));
+  const install = base >= 1_000_000 ? 1_500_000 : base >= 100_000 ? 500_000 : 0;
   if (r.type === "custom")
     return {
-      unit: "per bulan",
+      unit,
       tiers: [
-        { label: "Skala kecil (≤ 10 lokasi)", monthly: base * 12, install: 8_500_000 },
-        { label: "Skala menengah (≤ 50 lokasi)", monthly: base * 42, install: 24_000_000 },
-        { label: "Skala besar (> 50 lokasi)", monthly: base * 95, install: 55_000_000 },
+        { label: "Skala kecil", monthly: base, install, hint: "Lingkup awal / pilot" },
+        { label: "Skala menengah", monthly: round(base * 2.6), install: install * 2, hint: "Beberapa unit kerja" },
+        { label: "Skala besar", monthly: round(base * 5.5), install: install * 4, hint: "Seluruh organisasi" },
       ],
       addons: [{ label: "Managed service 24/7", monthly: 4_500_000 }],
-      note: "Estimasi paket solusi dari tarif komponen PRIME. Harga final setelah desain solusi.",
+      note: "Estimasi awal. Harga final setelah desain solusi bersama Solution Architect.",
     };
   return {
-    unit: "per bulan",
+    unit,
     tiers: [
-      { label: "Paket Basic", monthly: base, install: 750_000 },
-      { label: "Paket Standard", monthly: Math.round(base * 1.8), install: 1_000_000 },
-      { label: "Paket Premium", monthly: Math.round(base * 3.1), install: 1_500_000 },
+      { label: "Paket Basic", monthly: base, install, hint: "Kebutuhan dasar" },
+      { label: "Paket Standard", monthly: round(base * 1.8), install, hint: "Paling umum dipakai" },
+      { label: "Paket Premium", monthly: round(base * 3.1), install: install + 500_000, hint: "SLA & kapasitas lebih tinggi" },
     ],
     addons: [{ label: "Managed service tambahan", monthly: 350_000 }],
+    popular: 1,
   };
 }
 
@@ -148,6 +157,32 @@ function status(seed: number): ApprovalStatus {
 export function buildBase(): Record<string, Entity> {
   const out: Record<string, Entity> = {};
 
+  for (const [i, r] of raw.pillars.entries()) {
+    const s = hash(r.id);
+    out[r.id] = {
+      level: "l0",
+      id: r.id,
+      name: r.name,
+      parentIds: [],
+      childIds: raw.l1.filter((x) => x.pillar === r.id).map((x) => x.id),
+      l1Id: "",
+      pillar: r.id,
+      color: r.color,
+      status: "Disetujui",
+      updatedAt: seedDate(s),
+      history: seedHistory(r.name, s, "Disetujui"),
+      source: "PRIME",
+      values: {
+        code: r.code,
+        name: r.name,
+        ownerUnit: "Product Management – Telkom Group",
+        description: r.desc,
+        displayOrder: i + 1,
+        visible: true,
+      },
+    };
+  }
+
   for (const r of raw.l1) {
     const s = hash(r.id);
     const c = L1_CONTENT[r.id] ?? {};
@@ -155,7 +190,7 @@ export function buildBase(): Record<string, Entity> {
       level: "l1",
       id: r.id,
       name: r.name,
-      parentIds: [],
+      parentIds: [r.pillar],
       childIds: r.l2,
       l1Id: r.id,
       pillar: r.pillar,
@@ -168,7 +203,12 @@ export function buildBase(): Record<string, Entity> {
         code: r.code,
         name: r.name,
         pillar: PILLAR_NAME[r.pillar],
-        ownerUnit: "Enterprise Product Management – EBIS",
+        ownerUnit: "Product Management – Telkom Group",
+        displayName: r.displayName,
+        icon: r.icon,
+        tagline: r.tagline,
+        description: `${r.tagline} ${r.displayName} adalah Business Portfolio di pillar ${PILLAR_NAME[r.pillar]}.`,
+        customerNeeds: r.needs,
         displayOrder: r.order,
         visible: true,
         ...c,
@@ -255,7 +295,7 @@ export function buildBase(): Record<string, Entity> {
     const l2 = l2ById.get(l3.l2[0])!;
     const l1 = l1ById.get(l2.l1)!;
     const c = L4_CONTENT[r.id] ?? {};
-    const st = r.id in L4_CONTENT ? (r.id === "l4-astinet" ? "Dikembalikan" : "Disetujui") : status(r.seed);
+    const st = r.id in L4_CONTENT ? (r.id === "l4-b2b-astinet" ? "Dikembalikan" : "Disetujui") : status(r.seed);
     const price = genericPrice(r);
     out[r.id] = {
       level: "l4",
@@ -273,8 +313,13 @@ export function buildBase(): Record<string, Entity> {
       type: r.type as ProductType,
       lifecycle: r.lifecycle as Lifecycle,
       price,
+      card: r.card as ProductCard,
+      opco: r.opco,
       values: {
         productId: r.productId,
+        pillarName: r.pillarName,
+        opcoSource: r.opcoSource,
+        techDomain: r.techDomain,
         name: r.name,
         typeLabel: TYPE_LABEL[r.type as ProductType],
         lifecycle: r.lifecycle,
@@ -285,7 +330,7 @@ export function buildBase(): Record<string, Entity> {
         classification: r.classification,
         serviceUsage: r.serviceUsage,
         contractCategory: r.contractCategory,
-        priceList: price ? price.tiers.map((t) => `${t.label}: ${rupiah(t.monthly)} ${price.unit}`) : [],
+        priceList: price ? price.tiers.map((t) => `${t.label}: ${rupiah(t.monthly)} ${price.unit}`) : ["Sesuai lingkup proyek (custom)"],
         ...genericL4(r, l3.name, l2.desc),
         ...c,
       },
@@ -300,3 +345,19 @@ export function rupiah(n: number) {
 
 export const RAW = raw;
 export const LEVEL_OF = (id: string): Level => id.slice(0, 2) as Level;
+
+/** Teks harga untuk kartu produk, mis. "Rp 1.850.000" + "/bulan", atau "Sesuai lingkup proyek". */
+export function cardPrice(e: Entity): { label: string; value: string; unit: string } {
+  const c = e.card;
+  if (!c) return { label: "", value: "", unit: "" };
+  if (c.price === null) return { label: c.priceLabel, value: "Sesuai lingkup proyek", unit: "" };
+  if (c.price === 0) return { label: "Biaya", value: "Gratis", unit: c.unit };
+  return { label: c.priceLabel, value: rupiah(c.price), unit: c.unit };
+}
+
+/** "Rp 71,5 jt" style short rupiah. */
+export function rupiahShort(n: number) {
+  if (n >= 1_000_000_000) return `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} M`;
+  if (n >= 1_000_000) return `Rp ${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
+  return rupiah(n);
+}
