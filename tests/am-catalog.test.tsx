@@ -11,7 +11,7 @@ import { renderAs } from "./utils";
 describe("Account Manager · katalog", () => {
   it("beranda: Agent AI, 15 kategori L1 dari 5 Business Pillar, dan produk populer", async () => {
     renderAs("am", <KatalogPage />);
-    expect(await screen.findByText("Ceritakan kebutuhan pelangganmu, aku carikan produknya")).toBeInTheDocument();
+    expect(await screen.findByText("Temukan produk yang tepat untuk pelangganmu.")).toBeInTheDocument();
     expect(screen.getByText("227 produk")).toBeInTheDocument();
     const tabs = screen.getByRole("tablist", { name: "Business Pillar" });
     expect(within(tabs).getAllByRole("tab")).toHaveLength(6);
@@ -23,7 +23,7 @@ describe("Account Manager · katalog", () => {
 
   it("beranda: ganti tampilan grid ke list", async () => {
     renderAs("am", <KatalogPage />);
-    await screen.findByText("Produk yang sering ditawarkan AM");
+    await screen.findByText("Produk paling sering ditawarkan oleh AM");
     await userEvent.click(screen.getByRole("button", { name: "List" }));
     expect(screen.getAllByTestId("product-row")).toHaveLength(8);
     expect(screen.queryByTestId("product-card")).not.toBeInTheDocument();
@@ -34,15 +34,17 @@ describe("Account Manager · katalog", () => {
     expect(await screen.findByText("Menampilkan 227 produk")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("checkbox", { name: /B2C/ }));
     expect(screen.getByText("Menampilkan 19 produk")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Atur ulang" }));
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
     await userEvent.type(screen.getByLabelText("Cari produk"), "astinet");
     expect(screen.getByText(/Menampilkan \d+ produk/).textContent).toMatch(/Menampilkan [1-9]/);
     await userEvent.click(screen.getByRole("button", { name: "List" }));
     expect(screen.getAllByTestId("product-row")[0]).toHaveTextContent("B2B Astinet");
     await userEvent.clear(screen.getByLabelText("Cari produk"));
     await userEvent.type(screen.getByLabelText("Cari produk"), "kulkas pintar");
-    expect(screen.getByText('Belum ada produk untuk "kulkas pintar"')).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Tanya Agent AI/ }).at(-1)).toHaveAttribute("href", "/asisten");
+    expect(screen.getByText("Produk tidak ditemukan")).toBeInTheDocument();
+    expect(screen.getByText(/Agent AI bisa menyarankan Solusi Custom/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reset Filter" }));
+    expect(screen.getByText("Menampilkan 227 produk")).toBeInTheDocument();
   });
 
   it("kategori L1: Konektivitas Perusahaan dengan 37 produk dan filter sub-kategori", async () => {
@@ -58,9 +60,10 @@ describe("Account Manager · katalog", () => {
     nav.params = { id: "l4-b2b-astinet" };
     renderAs("am", <ProductPage />);
     expect(await screen.findByRole("heading", { name: "B2B Astinet" })).toBeInTheDocument();
-    expect(screen.getByText("Masalah pelanggan yang diselesaikan")).toBeInTheDocument();
+    expect(screen.getByText("Masalah yang diselesaikan")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /50 Mbps/ })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("Info internal (khusus AM)")).toBeInTheDocument();
+    expect(screen.getByText("Tawarkan Juga Produk Lainnya")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Simulasikan harga" }));
     const dlg = screen.getByRole("dialog", { name: /Simulasi harga/ });
     expect(within(dlg).getByText("Estimasi per bulan")).toBeInTheDocument();

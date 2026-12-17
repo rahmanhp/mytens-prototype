@@ -43,7 +43,7 @@ export function AmHome() {
           <h1 className="text-2xl font-bold text-t900">
             Katalog Produk <span className="ml-1 text-base font-medium text-t400">{l4s.length} produk</span>
           </h1>
-          <p className="mt-1 text-sm text-t500">Kenali produk Telkom seperti pelanggan melihatnya, atau ceritakan kebutuhan pelanggan ke Agent AI.</p>
+          <p className="mt-1 text-sm text-t500">Kenali produk Telkom lewat kacamata pelanggan atau tanyakan langsung ke Agent AI.</p>
         </div>
         <Button icon={Download} onClick={() => setDl(true)}>
           Unduh Data
@@ -56,7 +56,7 @@ export function AmHome() {
         <div className="relative px-6 py-8 sm:px-8">
           <p className="text-sm font-semibold text-[#ffc94d]">Agent AI MyTEnS</p>
           <h2 id="ask-title" className="mt-1 max-w-2xl text-2xl font-bold text-white">
-            Ceritakan kebutuhan pelangganmu, aku carikan produknya
+            Temukan produk yang tepat untuk pelangganmu.
           </h2>
           <form
             onSubmit={(e) => {
@@ -201,9 +201,9 @@ export function AmHome() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="pop-title" className="text-lg font-bold text-t900">
-              Produk yang sering ditawarkan AM
+              Produk paling sering ditawarkan oleh AM
             </h2>
-            <p className="text-sm text-t500">Harga adalah ilustrasi, bukan penawaran resmi.</p>
+            <p className="text-sm text-t500">Harga yang ditampilkan adalah ilustrasi dan bukan penawaran resmi.</p>
           </div>
           <div className="flex items-center gap-3">
             <ViewToggle value={view} onChange={setView} />
