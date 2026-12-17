@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Calculator, FileSearch, MessageSquarePlus, PencilLine, Play, Search, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { AmAgentPage } from "@/components/am-agent";
 import { Composer, MessageList, useChat, usePageContext } from "@/components/chat";
 import { hrefOf } from "@/components/catalog-bits";
 import { Card, cx, TypeTag } from "@/components/ui";
@@ -16,10 +17,10 @@ const SCRIPTS: Record<"am" | "po", { title: string; desc: string; steps: Step[] 
       title: "Bank daerah · 25 cabang sering putus",
       desc: "Rekomendasi solusi + simulasi harga",
       steps: [
-        { label: "Pelanggan saya bank daerah dengan 25 cabang. Internet cabang sering putus dan website-nya pernah kena DDoS.", intent: "am.case", arg: "bank" },
-        { label: "Kenapa bukan HSI Bisnis saja?", intent: "am.whynot" },
-        { label: "Simulasikan harga untuk 25 cabang", intent: "am.price", arg: "suite" },
-        { label: "Buatkan ringkasan untuk pelanggan", intent: "am.brief" },
+        { label: "Pelanggan saya bank daerah dengan 25 cabang. Internet cabang sering putus dan belum ada backup.", intent: "am.case", arg: "bank" },
+        { label: "Kenapa bukan Metro-E?", intent: "am.whynot" },
+        { label: "Simulasikan harga SD-WAN untuk 26 lokasi", intent: "am.price", arg: "suite" },
+        { label: "Buat ringkasan untuk pelanggan", intent: "am.brief" },
       ],
     },
     {
@@ -27,34 +28,34 @@ const SCRIPTS: Record<"am" | "po", { title: string; desc: string; steps: Step[] 
       desc: "Anggaran terbatas, butuh paket hemat",
       steps: [
         { label: "Klien retail mau wifi untuk 30 toko, tapi anggarannya terbatas.", intent: "am.case", arg: "retail" },
-        { label: "Simulasikan harga untuk 30 toko", intent: "am.price", arg: "l4-wifi-managed-service-wms" },
+        { label: "Simulasikan harga untuk 30 toko", intent: "am.price", arg: "l4-wifi-managed-services" },
       ],
     },
     {
-      title: "Memahami Astinet untuk pelanggan awam",
+      title: "Memahami B2B Astinet untuk pelanggan awam",
       desc: "Penjelasan sederhana + bandingkan varian",
       steps: [
-        { label: "Jelaskan Astinet dengan bahasa sederhana", intent: "am.explain", page: { kind: "l4", id: "l4-astinet" } },
-        { label: "Bandingkan dengan varian lain", intent: "am.compare", page: { kind: "l4", id: "l4-astinet" } },
-        { label: "Lihat panduan memilih Astinet", intent: "am.guide", page: { kind: "l4", id: "l4-astinet" } },
+        { label: "Jelaskan B2B Astinet dengan bahasa sederhana", intent: "am.explain", page: { kind: "l4", id: "l4-b2b-astinet" } },
+        { label: "Bandingkan dengan varian lain", intent: "am.compare", page: { kind: "l4", id: "l4-b2b-astinet" } },
+        { label: "Lihat panduan memilih Fixed Dedicated Internet", intent: "am.guide", page: { kind: "l4", id: "l4-b2b-astinet" } },
       ],
     },
   ],
   po: [
     {
-      title: "Astinet dikembalikan Approver",
+      title: "B2B Astinet dikembalikan Approver",
       desc: "Cari tahu alasan dan lengkapi data",
       steps: [
-        { label: "Kenapa dikembalikan?", intent: "po.returned", page: { kind: "l4", id: "l4-astinet" } },
-        { label: "Bantu isi Kontak PIC", intent: "po.fill", arg: "pic", page: { kind: "l4", id: "l4-astinet" } },
+        { label: "Kenapa dikembalikan?", intent: "po.returned", page: { kind: "l4", id: "l4-b2b-astinet" } },
+        { label: "Bantu isi Kontak PIC", intent: "po.fill", arg: "pic", page: { kind: "l4", id: "l4-b2b-astinet" } },
       ],
     },
     {
-      title: "Solusi custom belum lengkap",
-      desc: "Astinet Enterprise Connectivity Suite",
+      title: "Lengkapi konten produk",
+      desc: "B2B Managed SDWAN Service",
       steps: [
-        { label: "Bantu isi Keyword SEO/SEM", intent: "po.fill", arg: "keywords", page: { kind: "l4", id: "l4-astinet-enterprise-connectivity-suite" } },
-        { label: "Kenapa ini penting?", intent: "po.why", page: { kind: "l4", id: "l4-astinet-enterprise-connectivity-suite" } },
+        { label: "Bantu isi Keyword SEO/SEM", intent: "po.fill", arg: "keywords", page: { kind: "l4", id: "l4-b2b-managed-sdwan-service" } },
+        { label: "Kenapa ini penting?", intent: "po.why", page: { kind: "l4", id: "l4-b2b-managed-sdwan-service" } },
       ],
     },
     {
@@ -84,6 +85,12 @@ const CAPS = {
 };
 
 export default function AsistenPage() {
+  const { role } = useStore();
+  if (role === "am") return <AmAgentPage />;
+  return <PoAgentPage />;
+}
+
+function PoAgentPage() {
   usePageContext("asisten");
   const { role, get } = useStore();
   const { messages, play, clear, typing } = useChat();

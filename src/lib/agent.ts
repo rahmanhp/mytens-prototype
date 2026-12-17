@@ -3,6 +3,7 @@
  * with simple intent matching, so the conversation feels real but stays deterministic.
  */
 import { rupiah } from "./catalog";
+import { BANK_CTX, compareRows, estimateLabel } from "./compare";
 import { FIELDS, LEVEL_SHORT } from "./fields";
 import { completeness, l4Under } from "./store";
 import type { Entity, Role } from "./types";
@@ -23,8 +24,46 @@ export type Block =
   | { kind: "products"; ids: string[]; title?: string }
   | { kind: "suggest"; entityId: string; field: string; label: string; value: string | string[] }
   | { kind: "estimate"; preset: "suite" | "product"; productId?: string }
-  | { kind: "summary"; title: string; lines: string[] }
-  | { kind: "incomplete"; ids: string[] };
+  | { kind: "summary"; title: string; lines: string[]; share?: boolean }
+  | { kind: "incomplete"; ids: string[] }
+  | { kind: "rfp"; rows: [string, string][]; source: string }
+  | { kind: "reco"; items: RecoItem[] }
+  | { kind: "compareTable"; ids: string[]; best: number; rows: { label: string; values: string[]; weak: boolean[] }[] }
+  | { kind: "uploadError"; items: { name: string; reason: string }[] }
+  | { kind: "escalate"; title: string; desc: string; lines: string[] };
+
+export interface RecoItem {
+  id: string;
+  badge: string;
+  tone: "green" | "dark" | "blue" | "amber";
+  pros: string[];
+  cons: string[];
+  est?: string;
+  estNote?: string;
+  priceText?: string;
+}
+
+export interface FileInfo {
+  name: string;
+  size: number;
+  ext: string;
+  ok: boolean;
+  reason?: string;
+  note?: string;
+}
+
+/** Konteks pelanggan yang ditangkap Agent AI (panel kanan halaman Agent AI). */
+export interface AmCtx {
+  customer?: string;
+  sector?: string;
+  initials?: string;
+  locations?: string;
+  need?: string;
+  budget?: string;
+  target?: string;
+  status?: string;
+  source?: string;
+}
 
 export interface ChatMsg {
   id: string;
@@ -33,6 +72,11 @@ export interface ChatMsg {
   blocks?: Block[];
   chips?: ChatChip[];
   at: string;
+  /** teks setelah blok */
+  after?: string;
+  files?: FileInfo[];
+  ctx?: AmCtx;
+  compareIds?: string[];
 }
 
 export interface AgentEnv {
@@ -49,8 +93,31 @@ const time = () => {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
-export const userMsg = (text: string): ChatMsg => ({ id: mid(), from: "user", text, at: time() });
-const ai = (text: string, blocks?: Block[], chips?: ChatChip[]): ChatMsg => ({ id: mid(), from: "ai", text, blocks, chips, at: time() });
+export const userMsg = (text: string, files?: FileInfo[]): ChatMsg => ({ id: mid(), from: "user", text, files, at: time() });
+const ai = (text: string, blocks?: Block[], chips?: ChatChip[], extra?: Partial<ChatMsg>): ChatMsg => ({ id: mid(), from: "ai", text, blocks, chips, at: time(), ...extra });
+
+/* ---------- unggah dokumen (simulasi) ---------- */
+
+export const UPLOAD_RULES = { maxMb: 20, maxFiles: 5, ok: ["pdf", "docx", "xlsx", "doc", "xls"], image: ["png", "jpg", "jpeg"] };
+
+/** Menilai file unggahan. Gambar dianggap hasil foto/scan yang buram (simulasi kasus gagal baca). */
+export function checkFile(name: string, size: number): FileInfo {
+  const ext = (name.split(".").pop() ?? "").toLowerCase();
+  const mb = size / 1024 / 1024;
+  const base = { name, size, ext };
+  if (!UPLOAD_RULES.ok.includes(ext) && !UPLOAD_RULES.image.includes(ext))
+    return { ...base, ok: false, reason: `Format ${ext.toUpperCase() || "file"} belum didukung${mb > UPLOAD_RULES.maxMb ? ` · melebihi ${UPLOAD_RULES.maxMb} MB` : ""}`, note: "Tidak didukung" };
+  if (mb > UPLOAD_RULES.maxMb) return { ...base, ok: false, reason: `Ukuran ${mb.toFixed(0)} MB melebihi ${UPLOAD_RULES.maxMb} MB`, note: "Terlalu besar" };
+  if (UPLOAD_RULES.image.includes(ext)) return { ...base, ok: false, reason: "Teks di gambar terlalu buram untuk dibaca", note: "Gagal dibaca" };
+  return { ...base, ok: true, note: "Sudah dibaca Agent" };
+}
+
+export function fileSize(n: number) {
+  return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+}
+
+/** Contoh RFP untuk demo (dipakai tombol "Pakai contoh RFP"). */
+export const SAMPLE_RFP: FileInfo = { name: "RFP_Jaringan_Bank_Daerah_Nusantara_2027.pdf", size: 2_516_582, ext: "pdf", ok: true, note: "Sudah dibaca Agent" };
 
 function pageEntity(env: AgentEnv) {
   return env.page.id ? env.get(env.page.id) : undefined;
@@ -256,9 +323,17 @@ function poReply(intent: string, arg: string | undefined, env: AgentEnv): ChatMs
 /* ============================ ACCOUNT MANAGER ============================ */
 
 const AM_PRESETS: ChatChip[] = [
-  { label: "Pelanggan saya bank daerah dengan 25 cabang. Internet cabang sering putus dan website-nya pernah kena DDoS.", intent: "am.case", arg: "bank" },
+  { label: "Pelanggan saya bank daerah dengan 25 cabang. Internet cabang sering putus dan belum ada backup.", intent: "am.case", arg: "bank" },
   { label: "Klien retail mau wifi untuk 30 toko, tapi anggarannya terbatas.", intent: "am.case", arg: "retail" },
-  { label: "Pemda minta dashboard untuk memantau layanan publik.", intent: "am.case", arg: "pemda" },
+  { label: "Pemda mau pindahkan server aplikasi layanan publik ke cloud.", intent: "am.case", arg: "pemda" },
+];
+
+/** Contoh pertanyaan di beranda AM. */
+export const AM_EXAMPLES: ChatChip[] = [
+  { label: "Bank 25 cabang, internet sering putus", intent: "am.case", arg: "bank" },
+  { label: "Retail butuh wifi di 30 toko", intent: "am.case", arg: "retail" },
+  { label: "Pemda mau pindah server ke cloud", intent: "am.case", arg: "pemda" },
+  { label: "Kampus butuh internet & keamanan", intent: "am.case", arg: "kampus" },
 ];
 
 function amGreeting(env: AgentEnv): ChatMsg {
@@ -277,7 +352,7 @@ function amGreeting(env: AgentEnv): ChatMsg {
     );
   }
   return ai(
-    `Hai ${first}! Ceritakan saja masalah pelanggan kamu — pakai bahasa sehari-hari juga boleh. Nanti aku carikan produk yang cocok dari katalog dan simulasikan harganya.`,
+    `Hai ${first}! Ceritakan kebutuhan pelanggan kamu — pakai bahasa sehari-hari juga boleh — atau lampirkan RFP/profil pelanggan. Nanti aku carikan produk yang cocok, bandingkan, dan simulasikan harganya.`,
     undefined,
     AM_PRESETS,
   );
@@ -288,7 +363,7 @@ function searchProducts(env: AgentEnv, text: string) {
   return env.all
     .filter((x) => x.level === "l4" && x.lifecycle !== "Retired")
     .map((x) => {
-      const hay = [x.name, x.values.summary, ...(Array.isArray(x.values.keywords) ? x.values.keywords : []), ...(Array.isArray(x.values.painPoints) ? x.values.painPoints : [])]
+      const hay = [x.name, x.values.summary, x.card?.fit, ...(Array.isArray(x.values.keywords) ? x.values.keywords : []), ...(Array.isArray(x.values.painPoints) ? x.values.painPoints : [])]
         .join(" ")
         .toLowerCase();
       return { x, s: words.reduce((a, w) => a + (hay.includes(w) ? 1 : 0), 0) };
@@ -299,57 +374,182 @@ function searchProducts(env: AgentEnv, text: string) {
     .map((r) => r.x.id);
 }
 
-function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: string): ChatMsg {
+function bankReco(env: AgentEnv, lead: string): ChatMsg {
+  const items = BANK_CTX.ids.map((id) => env.get(id)).filter(Boolean) as Entity[];
+  const all = compareRows(items, BANK_CTX.sites);
+  const rows = [
+    ...all.filter((r) => r.section === "Kemampuan").map((r) => ({ label: r.label === "Pengelolaan" ? "Pengelolaan 26 lokasi" : r.label, values: r.values, weak: r.weak })),
+    ...all.filter((r) => r.label.startsWith("Estimasi")).map((r) => ({ label: "Estimasi biaya", values: r.values, weak: r.weak })),
+  ];
+  rows.push({ label: "Sesuai anggaran RFP", values: ["Ya", "Ya", "Tidak"], weak: [false, false, true] });
+  return ai(
+    lead,
+    [
+      {
+        kind: "reco",
+        items: [
+          { id: BANK_CTX.ids[0], badge: "Paling cocok", tone: "green", pros: ["Jalur cadangan otomatis saat link utama putus", "Semua cabang dipantau dari satu dasbor"], cons: [], est: estimateLabel(items[0], 26).replace("± ", "± ").replace("/bulan", ""), estNote: "/bulan · 26 lokasi" },
+          { id: BANK_CTX.ids[1], badge: "Lebih hemat", tone: "dark", pros: ["Jaringan privat aman untuk transaksi"], cons: ["Belum ada failover otomatis"], est: estimateLabel(items[1], 26).replace("/bulan", ""), estNote: "/bulan · 26 lokasi" },
+          { id: BANK_CTX.ids[2], badge: "Kapasitas terbesar", tone: "blue", pros: ["Bandwidth besar antar gedung"], cons: ["Hanya untuk lokasi dalam satu kota"], est: estimateLabel(items[2], 26).replace("/bulan", ""), estNote: "/bulan · 26 link" },
+        ],
+      },
+      { kind: "compareTable", ids: BANK_CTX.ids, best: 0, rows },
+    ],
+    [
+      { label: "Simulasikan harga SD-WAN untuk 26 lokasi", intent: "am.price", arg: "suite" },
+      { label: "Buka halaman bandingkan", intent: "nav.compare" },
+      { label: "Buat ringkasan untuk pelanggan", intent: "am.brief" },
+      { label: "Kenapa bukan Metro-E?", intent: "am.whynot" },
+    ],
+    {
+      after: "Saran tambahan: B2B Astinet untuk kantor pusat dan proteksi DDoS untuk website. Estimasi dari harga katalog, belum termasuk PPN 11%, bukan penawaran resmi.",
+      ctx: { ...BANK_CTX, status: "3 produk direkomendasikan" },
+      compareIds: BANK_CTX.ids,
+    },
+  );
+}
+
+function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: string, files?: FileInfo[]): ChatMsg {
   const e = pageEntity(env);
   switch (intent) {
+    case "am.upload": {
+      const bad = (files ?? []).filter((f) => !f.ok);
+      const good = (files ?? []).filter((f) => f.ok);
+      if (!good.length)
+        return ai(
+          bad.length > 1 ? `Maaf, ${bad.length === 2 ? "dua" : bad.length} dokumen ini belum bisa aku baca:` : "Maaf, dokumen ini belum bisa aku baca:",
+          [
+            {
+              kind: "uploadError",
+              items: bad.map((f) => ({
+                name: f.name,
+                reason: f.note === "Gagal dibaca"
+                  ? "Foto terlalu buram. Coba unggah versi PDF asli dari pelanggan, atau foto ulang dengan pencahayaan cukup."
+                  : f.note === "Terlalu besar"
+                    ? `Ukurannya ${fileSize(f.size)}. Kompres atau pisahkan filenya (maks. 20 MB per file).`
+                    : `Format ${f.ext.toUpperCase()} belum didukung${f.size > 20 * 1024 * 1024 ? ` dan ukurannya ${fileSize(f.size)}` : ""}. ${f.ext === "zip" ? "Ekstrak dulu, lalu unggah file PDF/DOCX/XLSX di dalamnya (maks. 20 MB per file)." : "Simpan ulang sebagai PDF, DOCX, atau XLSX."}`,
+              })),
+            },
+          ],
+          [
+            { label: "Unggah ulang dokumen", intent: "ui.upload" },
+            { label: "Ceritakan tanpa dokumen", intent: "am.nodoc" },
+            { label: "Lihat format yang didukung", intent: "am.formats" },
+          ],
+          { after: "Sambil menunggu, kamu juga bisa ceritakan kebutuhannya langsung. Misalnya jumlah lokasi, masalah yang dialami, dan perkiraan anggaran.", ctx: { status: "Menunggu dokumen yang bisa dibaca" } },
+        );
+      const doc = good[0];
+      return ai(
+        `Aku sudah baca ${/rfp/i.test(doc.name) ? "RFP" : "dokumen"}-nya. Ini kebutuhan utama pelanggan yang aku tangkap:`,
+        [
+          {
+            kind: "rfp",
+            source: "Sumber: RFP hal. 3, 7, dan 12",
+            rows: [
+              ["Lokasi", "1 kantor pusat (Makassar) + 25 cabang di 4 provinsi"],
+              ["Masalah", "Link cabang sering putus, belum ada jalur cadangan, website pernah kena serangan DDoS"],
+              ["Target", "SLA ≥ 99,5%, jaringan dikelola terpusat, go-live Q2 2027"],
+              ["Anggaran", "± Rp 120 juta/bulan untuk seluruh lokasi"],
+            ],
+          },
+        ],
+        [
+          { label: "Sebagian cabang masih pakai broadband biasa, belum ada backup.", intent: "am.reco" },
+          { label: "Belum tahu, langsung rekomendasikan saja", intent: "am.reco" },
+        ],
+        {
+          after: `${bad.length ? `Catatan: ${bad.map((f) => f.name).join(", ")} belum bisa dibaca, jadi aku pakai dokumen yang terbaca saja. ` : ""}Satu hal yang belum ada di RFP: apakah cabang saat ini sudah pakai internet dari provider lain?`,
+          ctx: { ...BANK_CTX, status: "RFP terbaca", source: "Diambil dari RFP · bisa diedit" },
+        },
+      );
+    }
+    case "am.reco":
+      return bankReco(env, "Oke, berarti cabang butuh koneksi yang lebih andal plus jalur cadangan. Ini 3 produk yang paling relevan untuk jaringan cabangnya:");
     case "am.case":
       if (arg === "bank")
-        return ai(
-          "Paham. Jadi masalah utamanya ada tiga: **(1)** link cabang tidak andal, **(2)** tidak ada cadangan saat link putus, dan **(3)** kantor pusat rentan serangan DDoS. Untuk bank daerah dengan 25 cabang, aku rekomendasikan solusi custom **Astinet Enterprise Connectivity Suite** — atau kalau pelanggan mau bertahap, bisa dirakit dari komponennya:",
-          [
-            { kind: "products", title: "Rekomendasi utama", ids: ["l4-astinet-enterprise-connectivity-suite"] },
-            { kind: "products", title: "Atau dirakit bertahap", ids: ["l4-astinet-premium", "l4-astinet-branch-sd-wan", "l4-astinet-bundling-ddos-protection"] },
-          ],
-          [
-            { label: "Simulasikan harga untuk 25 cabang", intent: "am.price", arg: "suite" },
-            { label: "Kenapa bukan HSI Bisnis saja?", intent: "am.whynot" },
-            { label: "Buatkan ringkasan untuk pelanggan", intent: "am.brief" },
-          ],
+        return bankReco(
+          env,
+          "Paham. Untuk bank dengan 1 kantor pusat dan 25 cabang, masalah utamanya link cabang yang tidak andal dan belum ada cadangan. Ini 3 produk yang paling relevan:",
         );
       if (arg === "retail")
         return ai(
-          "Untuk 30 toko dengan anggaran terbatas, kombinasi yang biasanya dipakai adalah **HSI Bisnis** sebagai internet tiap toko dan **Wifi Managed Service (WMS)** untuk wifi pelanggan yang bisa dipakai sebagai media promosi. Ini pilihan dari katalog:",
-          [{ kind: "products", ids: searchProducts(env, "wms wifi managed hsi bisnis").slice(0, 3) }],
+          "Untuk 30 toko dengan anggaran terbatas, kombinasi yang biasanya dipakai adalah **B2B HSI (Indibiz)** sebagai internet tiap toko dan **Wifi Managed Services** untuk wifi pelanggan yang bisa jadi media promosi. Ini pilihan dari katalog:",
+          [{ kind: "products", ids: ["l4-wifi-managed-services", "l4-b2b-hsi", "l4-wifi-vas-add-on"] }],
           [
-            { label: "Simulasikan harga untuk 30 toko", intent: "am.price", arg: searchProducts(env, "wifi managed service wms")[0] },
-            { label: "Buatkan ringkasan untuk pelanggan", intent: "am.brief" },
+            { label: "Simulasikan harga untuk 30 toko", intent: "am.price", arg: "l4-wifi-managed-services" },
+            { label: "Buat ringkasan untuk pelanggan", intent: "am.brief", arg: "retail" },
           ],
+          { ctx: { customer: "Jaringan retail", sector: "Ritel", initials: "RT", locations: "30 toko", need: "Wifi pelanggan + internet toko", budget: "Terbatas", status: "3 produk direkomendasikan" } },
+        );
+      if (arg === "kampus")
+        return ai(
+          "Untuk kampus, biasanya butuh internet dedicated berkapasitas besar plus perlindungan perangkat. Ini yang paling relevan:",
+          [{ kind: "products", ids: ["l4-b2b-astinet", "l4-b2b-metro-ethernet-e-line", "l4-b2b-anti-virus-protector"] }],
+          [{ label: "Simulasikan harga B2B Astinet", intent: "am.price", arg: "l4-b2b-astinet" }],
+          { ctx: { customer: "Kampus", sector: "Pendidikan", initials: "KP", need: "Internet & keamanan", status: "3 produk direkomendasikan" } },
         );
       return ai(
-        "Untuk kebutuhan dashboard layanan publik Pemda, katalog punya beberapa produk Smart Government. Yang paling relevan:",
-        [{ kind: "products", ids: env.all.filter((x) => x.level === "l4" && x.parentIds[0] === "l3-smart-dashboard").slice(0, 3).map((x) => x.id) }],
-        [{ label: "Simulasikan harga", intent: "am.price", arg: env.all.find((x) => x.level === "l4" && x.parentIds[0] === "l3-smart-dashboard")?.id }],
+        "Untuk memindahkan server aplikasi layanan publik Pemda ke cloud, ini produk yang paling relevan dari katalog:",
+        [{ kind: "products", ids: ["l4-b2b-iaas", "l4-b2b-neucentrix", "l4-managed-application"] }],
+        [{ label: "Simulasikan harga B2B IaaS", intent: "am.price", arg: "l4-b2b-iaas" }],
+        { ctx: { customer: "Pemerintah daerah", sector: "Pemerintahan", initials: "PD", need: "Server aplikasi ke cloud", status: "3 produk direkomendasikan" } },
       );
+    case "am.nomatch":
+      return ai(
+        "Aku sudah cek 67 produk B2B ICT di katalog. Belum ada satu produk yang langsung menjawab kebutuhan ini secara utuh (antrean + integrasi BPJS + notifikasi WhatsApp).",
+        [
+          {
+            kind: "reco",
+            items: [
+              { id: "l4-b2b-software-development", badge: "Cocok sebagian", tone: "amber", pros: ["Bisa membangun sistem antrean dan integrasi BPJS sesuai kebutuhan"], cons: ["Notifikasi WhatsApp perlu mitra tambahan"], priceText: "Sesuai lingkup proyek" },
+              { id: "l4-sms-advertising-broadcasting", badge: "Cocok sebagian", tone: "amber", pros: ["Bisa kirim notifikasi massal ke pasien via SMS"], cons: ["Bukan WhatsApp, tanpa sistem antrean"], priceText: "Mulai Rp 350/SMS" },
+            ],
+          },
+          {
+            kind: "escalate",
+            title: "Saranku: ajukan sebagai Solusi Custom",
+            desc: "Aku sudah siapkan ringkasan kebutuhan untuk Solution Architect, jadi kamu tidak perlu menjelaskan ulang. Biasanya SA menghubungi dalam 2 hari kerja.",
+            lines: ["Pelanggan: rumah sakit swasta (segmen Kesehatan)", "Kebutuhan: antrean pasien + integrasi BPJS + notifikasi WhatsApp", "Produk pendukung: B2B Software Development, SMS Broadcasting"],
+          },
+        ],
+        undefined,
+        {
+          after: "Kalau ada detail lain (jumlah poli, sistem yang sudah dipakai), ceritakan saja. Bisa jadi ada kombinasi produk yang lebih pas.",
+          ctx: { customer: "Rumah sakit swasta", sector: "Kesehatan", initials: "RS", need: "Antrean pasien, integrasi BPJS, notifikasi WhatsApp", status: "Belum ada produk yang cocok utuh" },
+        },
+      );
+    case "am.escalated":
+      return ai("Terkirim ke Solution Architect. Tiket **SA-2612-0418** sudah dibuat dan kamu akan dapat notifikasi saat SA menghubungi. Ringkasannya juga aku simpan di percakapan ini.", undefined, undefined, {
+        ctx: { status: "Diteruskan ke Solution Architect" },
+      });
+    case "am.nodoc":
+      return ai("Siap. Ceritakan saja: pelanggannya bergerak di bidang apa, berapa lokasi, masalah yang paling mengganggu, dan kira-kira anggarannya.", undefined, AM_PRESETS);
+    case "am.formats":
+      return ai("Format yang bisa aku baca:\n\n- PDF, DOCX, XLSX (maks. 20 MB per file)\n- PNG/JPG yang jelas — teks harus terbaca, bukan foto miring atau buram\n- Maks. 5 file per percakapan\n\nFile ZIP perlu diekstrak dulu.", undefined, [
+        { label: "Unggah ulang dokumen", intent: "ui.upload" },
+        { label: "Pakai contoh RFP", intent: "ui.sample" },
+      ]);
     case "am.price": {
       if (arg === "suite" || (!arg && !e))
         return ai(
-          "Ini simulasi untuk bank dengan kantor pusat 1 Gbps dan 25 cabang. Kamu bisa ubah angkanya langsung di sini — harga dihitung dari tarif komponen di PRIME.",
+          "Ini simulasi untuk 1 kantor pusat dan 25 cabang: B2B Managed SDWAN di semua lokasi, B2B Astinet untuk kantor pusat, dan proteksi DDoS. Kamu bisa ubah angkanya langsung di sini — harga dari tarif katalog.",
           [{ kind: "estimate", preset: "suite" }],
           [
-            { label: "Buatkan ringkasan untuk pelanggan", intent: "am.brief" },
+            { label: "Buat ringkasan untuk pelanggan", intent: "am.brief" },
             { label: "Apa saja yang belum termasuk?", intent: "am.excl" },
           ],
+          { ctx: { status: "Simulasi harga dibuat" } },
         );
       const pid = arg ?? e?.id;
       const p = pid ? env.get(pid) : undefined;
       if (!p) return ai("Produk itu belum aku temukan di katalog.");
       if (!p.price)
         return ai(
-          `${p.name} harganya custom per proyek, jadi belum ada tarif dasar di PRIME. Hubungi PIC produk untuk penawaran, atau gunakan produk serupa sebagai gambaran.`,
+          `${p.name} harganya sesuai lingkup proyek, jadi belum ada tarif dasar. Hubungi PIC produk atau Solution Architect untuk penawaran.`,
           [{ kind: "products", ids: [p.id] }],
         );
       return ai(`Ini simulasi harga **${p.name}**. Pilih paket, jumlah lokasi, dan durasi kontrak:`, [{ kind: "estimate", preset: "product", productId: p.id }], [
-        { label: "Buatkan ringkasan untuk pelanggan", intent: "am.brief" },
+        { label: "Buat ringkasan untuk pelanggan", intent: "am.brief", arg: p.id },
       ]);
     }
     case "am.excl":
@@ -358,29 +558,47 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
       );
     case "am.whynot":
       return ai(
-        "HSI Bisnis itu internet **broadband shared** — kecepatannya bisa turun di jam sibuk dan tidak ada jaminan SLA. Untuk bank, transaksi cabang butuh koneksi yang stabil, jadi lebih tepat pakai link **dedicated** (Astinet) dengan **SD-WAN** supaya ada failover otomatis. HSI Bisnis tetap bisa dipakai sebagai link cadangan murah di cabang kecil.",
+        "Metro Ethernet itu koneksi titik-ke-titik **dalam satu kota**. Cabang Bank Daerah Nusantara tersebar di 4 provinsi, jadi Metro-E tidak menjangkau semuanya — dan estimasinya ± Rp 91 jt/bulan tanpa jalur cadangan otomatis. **SD-WAN** lebih seimbang: menjangkau seluruh Indonesia, ada failover otomatis, dan masih di bawah anggaran.",
         undefined,
-        [{ label: "Simulasikan harga", intent: "am.price", arg: "suite" }],
+        [{ label: "Simulasikan harga SD-WAN untuk 26 lokasi", intent: "am.price", arg: "suite" }],
       );
-    case "am.brief":
-      return ai("Ini ringkasan yang bisa kamu kirim ke pelanggan. Sesuaikan nama pelanggan sebelum dikirim ya.", [
+    case "am.brief": {
+      if (arg && arg !== "suite") {
+        const p = arg === "retail" ? env.get("l4-wifi-managed-services") : env.get(arg);
+        return ai("Ini ringkasan yang bisa kamu kirim ke pelanggan. Sesuaikan nama pelanggan sebelum dikirim ya.", [
+          {
+            kind: "summary",
+            share: true,
+            title: "Ringkasan solusi untuk pelanggan",
+            lines: [
+              `Solusi: ${p?.name ?? "-"} — ${p?.card?.desc ?? ""}`,
+              `Cocok untuk: ${p?.card?.fit ?? "-"}`,
+              `Estimasi biaya: ${p?.card?.price ? `mulai ${rupiah(p.card.price)} ${p.card.unit}` : "sesuai lingkup proyek"} (belum PPN, bukan penawaran resmi).`,
+              "Langkah berikutnya: survei lokasi dan penawaran resmi dari tim Telkom.",
+            ],
+          },
+        ]);
+      }
+      return ai("Ini ringkasan yang bisa kamu kirim ke pelanggan. Cek lagi angkanya sebelum dikirim ya.", [
         {
           kind: "summary",
-          title: "Ringkasan solusi untuk pelanggan",
+          share: true,
+          title: "Ringkasan solusi untuk Bank Daerah Nusantara",
           lines: [
-            "Kebutuhan: jaringan kantor pusat dan 25 cabang yang stabil, dengan cadangan otomatis dan proteksi DDoS.",
-            "Solusi: Astinet Enterprise Connectivity Suite — Astinet Premium 1 Gbps (pusat), Astinet Branch SD-WAN (cabang), DDoS Protection, dan managed service 24/7.",
-            "Manfaat: satu kontrak dan satu SLA (99,7% pusat, 99,5% cabang), failover otomatis, serangan DDoS dimitigasi di jaringan Telkom.",
-            "Estimasi biaya: Rp 88,35 juta/bulan harga list, atau ± Rp 81,28 juta/bulan dengan potongan kontrak 36 bulan (belum PPN). Harga final setelah survei lokasi.",
-            "Langkah berikutnya: workshop desain jaringan bersama solution architect Telkom.",
+            "Kebutuhan: jaringan 1 kantor pusat dan 25 cabang yang andal, dengan jalur cadangan otomatis dan proteksi DDoS.",
+            "Solusi: B2B Managed SDWAN di 26 lokasi, B2B Astinet 100 Mbps untuk kantor pusat, dan proteksi DDoS.",
+            "Manfaat: failover otomatis saat link utama putus, semua cabang dipantau dari satu dasbor, SLA 99,5%.",
+            "Estimasi biaya: ± Rp 82,5 juta/bulan harga list, atau ± Rp 75,9 juta/bulan dengan kontrak 36 bulan (belum PPN). Masih di bawah anggaran ± Rp 120 juta/bulan.",
+            "Langkah berikutnya: survei lokasi cabang dan workshop desain jaringan bersama Solution Architect.",
           ],
         },
-      ]);
+      ], undefined, { ctx: { status: "Ringkasan siap dikirim" } });
+    }
     case "am.explain": {
       if (!e) return amGreeting(env);
       const vp = Array.isArray(e.values.valueProps) ? (e.values.valueProps as string[]) : [];
       return ai(
-        `Gampangnya, **${e.name}** itu ${String(e.values.summary || "layanan Telkom untuk korporat").replace(/^.*? adalah /, "")}\n\nKalimat yang bisa kamu pakai ke pelanggan:\n> "Dengan ${e.name}, ${vp[0]?.toLowerCase() ?? "layanan Bapak/Ibu lebih andal"}."`,
+        `Gampangnya, **${e.name}** itu ${String(e.card?.desc || e.values.summary || "layanan Telkom untuk korporat").replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}.\n\nKalimat yang bisa kamu pakai ke pelanggan:\n\n> "Dengan ${e.name}, ${vp[0]?.toLowerCase() ?? "layanan Bapak/Ibu lebih andal"}."`,
         undefined,
         [
           { label: "Simulasikan harga", intent: "am.price" },
@@ -390,9 +608,13 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
     }
     case "am.compare": {
       const sib = e ? env.get(e.parentIds[0]) : undefined;
-      const ids = sib ? sib.childIds.filter((x) => x !== e?.id).slice(0, 3) : [];
+      let ids = sib ? sib.childIds.filter((x) => x !== e?.id).slice(0, 3) : [];
+      if (e && !ids.length) {
+        const l2 = env.get(sib?.parentIds[0] ?? "");
+        ids = (l2?.childIds ?? []).flatMap((l3) => env.get(l3)?.childIds ?? []).filter((x) => x !== e.id).slice(0, 3);
+      }
       return ai(
-        sib ? `Varian lain di **${sib.name}** yang sering dibandingkan:` : "Buka halaman produk dulu supaya aku tahu varian mana yang mau dibandingkan.",
+        e ? (ids.length ? `Produk sejenis yang sering dibandingkan dengan **${e.name}**:` : "Belum ada produk sejenis di katalog.") : "Buka halaman produk dulu supaya aku tahu produk mana yang mau dibandingkan.",
         ids.length ? [{ kind: "products", ids }] : undefined,
         sib ? [{ label: `Lihat panduan memilih ${sib.name}`, intent: "am.guide" }] : undefined,
       );
@@ -403,11 +625,16 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
     }
     case "am.free": {
       const t = (text ?? "").toLowerCase();
+      if (files?.length) return amReply("am.upload", undefined, env, text, files);
+      if (/rumah sakit|klinik|antrean|antrian|bpjs|whatsapp|pasien/.test(t)) return amReply("am.nomatch", undefined, env, text);
+      if (/broadband|backup|cadangan/.test(t) && /cabang/.test(t)) return amReply("am.reco", undefined, env, text);
       if (/cabang|branch|sd-?wan|bank/.test(t)) return amReply("am.case", "bank", env);
       if (/wifi|toko|retail|cafe|kafe/.test(t)) return amReply("am.case", "retail", env);
-      if (/pemda|dashboard|pemerintah/.test(t)) return amReply("am.case", "pemda", env);
-      if (/harga|tarif|biaya|berapa|budget|anggaran/.test(t)) return amReply("am.price", undefined, env);
+      if (/pemda|cloud|server|pemerintah/.test(t)) return amReply("am.case", "pemda", env);
+      if (/kampus|universitas|sekolah/.test(t)) return amReply("am.case", "kampus", env);
+      if (/harga|tarif|biaya|berapa|budget|anggaran|simulasi/.test(t)) return amReply("am.price", e ? undefined : "suite", env);
       if (/banding|beda|versus|vs/.test(t)) return amReply("am.compare", undefined, env);
+      if (/ringkas|rangkum|kirim ke pelanggan/.test(t)) return amReply("am.brief", undefined, env);
       const ids = searchProducts(env, t);
       if (ids.length)
         return ai("Dari cerita kamu, produk ini yang paling relevan. Boleh tambahkan detail seperti jumlah lokasi atau anggaran supaya rekomendasinya lebih tepat?", [{ kind: "products", ids }], [
@@ -426,9 +653,10 @@ export function greet(env: AgentEnv) {
   return env.role === "po" ? poGreeting(env) : amGreeting(env);
 }
 
-export function respond(env: AgentEnv, intent: string, arg?: string, text?: string): ChatMsg {
+export function respond(env: AgentEnv, intent: string, arg?: string, text?: string, files?: FileInfo[]): ChatMsg {
   if (intent === "po.greet" || intent === "am.greet") return greet(env);
   if (intent === "nav.cms") return ai("Siap, aku bukakan halaman CMS-nya.");
+  if (intent === "nav.compare") return ai("Siap, aku bukakan halaman perbandingannya. Produk dari rekomendasi tadi sudah aku pilihkan.", undefined, undefined, { compareIds: BANK_CTX.ids });
   if (env.role === "po") {
     if (intent === "free") {
       const t = (text ?? "").toLowerCase();
@@ -441,33 +669,34 @@ export function respond(env: AgentEnv, intent: string, arg?: string, text?: stri
     }
     return poReply(intent, arg, env);
   }
-  return amReply(intent === "free" ? "am.free" : intent, arg, env, text);
+  return amReply(intent === "free" ? "am.free" : intent, arg, env, text, files);
 }
 
 /* ---------- estimate math (shared by chat block and PDP calculator) ---------- */
 
+/** Paket jaringan bank: SD-WAN di semua lokasi + Astinet kantor pusat (+ proteksi DDoS). Harga dari katalog. */
 export const SUITE = {
   hq: [
-    { label: "500 Mbps", monthly: 21_000_000 },
-    { label: "1 Gbps", monthly: 32_000_000 },
+    { label: "50 Mbps", monthly: 5_900_000 },
+    { label: "100 Mbps", monthly: 9_750_000 },
+    { label: "1 Gbps", monthly: 48_000_000 },
   ],
-  branch: 1_980_000,
+  site: 2_750_000,
   ddos: 1_250_000,
-  managed: 5_600_000,
-  installHq: 5_000_000,
-  installBranch: 1_100_000,
+  installHq: 2_500_000,
+  installSite: 1_500_000,
 };
 
 export function suiteEstimate(hqIdx: number, branches: number, months: number, ddos: boolean) {
   const hq = SUITE.hq[hqIdx];
+  const sites = branches + 1;
   const rows = [
-    { label: `Astinet Premium ${hq.label} · kantor pusat (harga solusi)`, monthly: Math.round(hq.monthly / 10_000) * 10_000 },
-    { label: `Astinet Branch SD-WAN · ${branches} cabang`, monthly: SUITE.branch * branches },
-    ...(ddos ? [{ label: "DDoS Protection · kantor pusat", monthly: SUITE.ddos }] : []),
-    { label: "Managed service 24/7", monthly: SUITE.managed },
+    { label: `B2B Managed SDWAN · ${sites} lokasi`, monthly: SUITE.site * sites },
+    { label: `B2B Astinet ${hq.label} · kantor pusat`, monthly: hq.monthly },
+    ...(ddos ? [{ label: "Proteksi DDoS (add-on Astinet)", monthly: SUITE.ddos }] : []),
   ];
   const monthly = rows.reduce((a, r) => a + r.monthly, 0);
-  const install = SUITE.installHq + SUITE.installBranch * branches;
+  const install = SUITE.installHq + SUITE.installSite * sites;
   const discount = months >= 36 ? 0.08 : months >= 24 ? 0.05 : 0;
   const monthlyNet = Math.round(monthly * (1 - discount));
   return { rows, monthly, discount, monthlyNet, install, total: monthlyNet * months + install };
