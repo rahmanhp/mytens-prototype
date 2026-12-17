@@ -154,7 +154,7 @@ export function AmProduct({ e }: { e: Entity }) {
       {problems.length > 0 && (
         <section aria-labelledby="prob" className="space-y-3">
           <h2 id="prob" className="text-lg font-bold text-t900">
-            Masalah pelanggan yang diselesaikan
+            Masalah yang diselesaikan
           </h2>
           <div className="grid gap-3 md:grid-cols-3">
             {problems.map((x) => (
@@ -269,9 +269,9 @@ export function AmProduct({ e }: { e: Entity }) {
         <section aria-labelledby="with" className="space-y-3">
           <div>
             <h2 id="with" className="text-lg font-bold text-t900">
-              Sering ditawarkan bersama
+              Tawarkan Juga Produk Lainnya
             </h2>
-            <p className="text-sm text-t500">Lengkapi solusi pelanggan dengan produk berikut.</p>
+            <p className="text-sm text-t500">Lengkapi solusi yang kamu ajukan dengan tambahan produk di bawah ini.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {offered.map((x) => (

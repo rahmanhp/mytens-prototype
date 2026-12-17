@@ -13,6 +13,7 @@ describe("Login peran", () => {
     expect(screen.getByText("Kelola konten L0–L4 melalui CMS")).toBeInTheDocument();
     expect(screen.getByText("Diskusi kelengkapan data dengan Agent AI")).toBeInTheDocument();
     expect(screen.getByText("Ajukan perubahan ke Approver")).toBeInTheDocument();
+    expect(screen.getByText("Masuk tanpa password dan ganti peran kapanpun sesuai kebutuhan melalui menu profil.")).toBeInTheDocument();
   });
 
   it("masuk sebagai Account Manager", async () => {

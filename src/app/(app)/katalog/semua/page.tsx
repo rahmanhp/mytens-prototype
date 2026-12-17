@@ -53,7 +53,7 @@ function SemuaProduk() {
           </button>
         )}
       </div>
-      <ProductBrowser items={l4s} q={q} onResetQuery={() => setQ("")} />
+      <ProductBrowser items={l4s} q={q} onResetQuery={() => setQ("")} onQuery={setQ} />
     </div>
   );
 }
