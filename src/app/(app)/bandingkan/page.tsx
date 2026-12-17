@@ -38,6 +38,7 @@ function Bandingkan() {
     return (
       <div className="space-y-5">
         <Crumbs items={[{ label: "Katalog Produk", href: "/katalog" }, { label: "Bandingkan produk" }]} />
+        <h1 className="text-2xl font-bold text-t900">Bandingkan produk</h1>
         <Card>
           <Empty
             title="Pilih minimal 2 produk"
