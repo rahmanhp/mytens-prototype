@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, ChevronDown, CircleHelp, FileText, Lightbulb, MessageCircleQuestion, Search, Sparkles, Target } from "lucide-react";
+import { AmCategory } from "@/components/am-category";
 import { hrefOf, pillarName } from "@/components/catalog-bits";
 import { useChat, usePageContext } from "@/components/chat";
 import { HeroChip, LevelHero, QualityBanner, SectionTitle } from "@/components/level-bits";
@@ -17,10 +18,12 @@ const arr = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
 
 export default function LevelPage() {
   const { level, id } = useParams<{ level: string; id: string }>();
-  const { get } = useStore();
+  const { get, role } = useStore();
   const e = get(id);
   usePageContext((["l1", "l2", "l3"].includes(level) ? level : "katalog") as "l1", id);
   if (!e || e.level !== level) return <Empty title="Halaman tidak ditemukan" desc="Item taksonomi ini tidak ada atau sudah dipindahkan." action={<Button href="/katalog">Kembali ke Katalog</Button>} />;
+  if (role === "am") return <AmCategory key={e.id} e={e} />;
+  if (e.level === "l0") return <L0View e={e} />;
   if (e.level === "l1") return <L1View e={e} />;
   if (e.level === "l2") return <L2View e={e} />;
   return <L3View e={e} />;
@@ -57,6 +60,45 @@ function ProductsIn({ e, title }: { e: Entity; title: string }) {
       </div>
       <ProductTable items={items} showPath={e.level !== "l3"} pageSize={10} />
     </Card>
+  );
+}
+
+/* ---------------- Level 0 ---------------- */
+
+function L0View({ e }: { e: Entity }) {
+  const { get, all } = useStore();
+  const l1 = e.childIds.map(get).filter(Boolean) as Entity[];
+  const l4 = l4Under(all, e);
+  return (
+    <div className="space-y-6">
+      <LevelHero
+        e={e}
+        seed={seedOf(e.id)}
+        eyebrow="Business Pillar (L0)"
+        title={e.name}
+        lead={String(e.values.description ?? "")}
+        stats={[
+          { label: "Business Portfolio", value: l1.length },
+          { label: "Product Portfolio", value: l1.reduce((a, x) => a + x.childIds.length, 0) },
+          { label: "Varian", value: l4.length },
+        ]}
+      />
+      <QualityBanner e={e} />
+      <SectionTitle title="Business Portfolio" desc={`${l1.length} portofolio di ${e.name}`} />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {l1.map((x) => (
+          <Link key={x.id} href={hrefOf(x)} className="group rounded-2xl border border-t100 bg-white p-5 hover:border-p300">
+            <p className="text-[11px] font-semibold tracking-wide text-t400 uppercase">L1 · Business Portfolio</p>
+            <p className="mt-0.5 text-lg font-bold text-t900 group-hover:text-p500">{x.name}</p>
+            <p className="mt-1 text-sm text-t600">{String(x.values.tagline ?? "")}</p>
+            <p className="mt-3 text-xs text-t500">
+              {x.childIds.length} Product Portfolio · {l4Under(all, x).length} varian
+            </p>
+          </Link>
+        ))}
+      </div>
+      <ProductsIn e={e} title={`Semua produk di ${e.name}`} />
+    </div>
   );
 }
 

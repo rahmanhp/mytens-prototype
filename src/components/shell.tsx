@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Bell, BookOpen, CheckCircle2, ChevronDown, Info, LogOut, PencilRuler, RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { CompareBar } from "./am";
 import { ChatDrawer } from "./chat";
 import { cx } from "./ui";
 
@@ -208,6 +209,7 @@ function Toast() {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { ready, role, user } = useStore();
+  const path = usePathname();
   const router = useRouter();
   useEffect(() => {
     if (ready && !role) router.replace("/login");
@@ -241,6 +243,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main className="mx-auto w-full max-w-[1280px] px-6 pt-6 pb-28">{children}</main>
       </div>
+      {!/^\/(bandingkan|asisten)/.test(path) && <CompareBar />}
       <ChatDrawer />
       <Toast />
     </div>

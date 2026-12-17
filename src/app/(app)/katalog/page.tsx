@@ -15,11 +15,11 @@ import {
   Rows3,
   Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
+import { AmHome } from "@/components/am-home";
 import { DownloadModal, hrefOf } from "@/components/catalog-bits";
-import { usePageContext, useChat } from "@/components/chat";
+import { usePageContext } from "@/components/chat";
 import { ProductTable } from "@/components/product-list";
 import { Button, Card, Chip, Collapse, cx, HeroArt, Modal, Toggle } from "@/components/ui";
 import { PILLARS, PILLAR_NAME } from "@/lib/catalog";
@@ -47,12 +47,17 @@ const TYPE_CARDS: { id: ProductType; title: string; desc: string; icon: React.El
 ];
 
 export default function KatalogPage() {
+  const { role } = useStore();
+  if (role === "am") return <AmHome />;
+  return <PoKatalog />;
+}
+
+function PoKatalog() {
   usePageContext("katalog");
   const { all, role, get } = useStore();
-  const { setOpen } = useChat();
   const [q, setQ] = useState("");
   const [f, setF] = useState<Filters>(EMPTY);
-  const [view, setView] = useState<View>("portofolio");
+  const [view, setView] = useState<View>("pohon");
   const [showFilter, setShowFilter] = useState(false);
   const [showDl, setShowDl] = useState(false);
 
@@ -86,9 +91,9 @@ export default function KatalogPage() {
     });
   }, [l4s, f, q, get]);
 
-  const typeCount = (t: ProductType) => l4s.filter((e) => e.type === t).length;
   const effectiveView: View = searching && view === "portofolio" ? "daftar" : view;
   const visibleL1 = l1s.filter((e) => !f.pillar || e.pillar === f.pillar);
+  const visibleL0 = all.filter((e) => e.level === "l0" && (!f.pillar || e.id === f.pillar)).sort((a, b) => Number(a.values.displayOrder) - Number(b.values.displayOrder));
 
   return (
     <div className="space-y-6">
@@ -98,7 +103,7 @@ export default function KatalogPage() {
           <h1 className="text-2xl font-bold text-t900">
             Katalog Produk <span className="ml-1 text-base font-medium text-t400">{l4s.length} produk</span>
           </h1>
-          <p className="mt-1 text-sm text-t500">Telusuri dari Business Portfolio sampai varian produk, atau langsung cari.</p>
+          <p className="mt-1 text-sm text-t500">Cari dan telusuri Business Pillar sampai varian produk.</p>
         </div>
         <div className="flex gap-2">
           <Button icon={Download} onClick={() => setShowDl(true)}>
@@ -112,98 +117,35 @@ export default function KatalogPage() {
         </div>
       </div>
 
-      {/* Search hero */}
-      <div className="relative overflow-hidden rounded-3xl">
-        <HeroArt color="#1d2b6b" seed={5} />
-        <div className="relative px-8 py-9">
-          <p className="text-sm font-semibold text-[#ffc94d]">{role === "am" ? "Cari produk untuk pelanggan" : "Cari produk di katalog"}</p>
-          <h2 className="mt-1 max-w-2xl text-2xl font-bold text-white">Produk apa yang kamu butuhkan hari ini?</h2>
-          <div className="mt-5 flex max-w-3xl flex-col gap-2 sm:flex-row">
-            <div className="flex h-12 flex-1 items-center gap-2 rounded-full bg-white px-4">
-              <Search size={18} className="text-t400" aria-hidden />
-              <label htmlFor="q" className="sr-only">
-                Cari produk
-              </label>
-              <input
-                id="q"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Cari nama produk, Product ID, atau kata kunci…"
-                className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-t300"
-              />
-              {q && (
-                <button aria-label="Hapus pencarian" onClick={() => setQ("")} className="rounded-full p-1 text-t400 hover:bg-t50">
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-            <button
-              onClick={() => setShowFilter(true)}
-              className="flex h-12 items-center justify-center gap-2 rounded-full bg-white/15 px-5 text-sm font-semibold text-white backdrop-blur hover:bg-white/25"
-            >
-              <SlidersHorizontal size={16} aria-hidden /> Filter
-              {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-p500 text-[11px]">{activeCount}</span>}
-            </button>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/70">
-            <span>Populer:</span>
-            {["Astinet", "SD-WAN", "DDoS", "HSI Bisnis", "SIP Trunk"].map((s) => (
-              <button key={s} onClick={() => setQ(s)} className="rounded-full border border-white/25 px-3 py-1 text-white/90 hover:bg-white/10">
-                {s}
-              </button>
-            ))}
-            {role === "am" && (
-              <button onClick={() => setOpen(true)} className="ml-auto inline-flex items-center gap-1.5 font-semibold text-[#ffc94d] hover:underline">
-                <Sparkles size={14} aria-hidden /> Belum yakin? Ceritakan masalah pelanggan ke Agent AI
+      {/* Search + view */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-[280px] flex-1 items-center gap-2 sm:max-w-md">
+          <div className="flex h-11 flex-1 items-center gap-2 rounded-full bg-white px-4">
+            <Search size={17} className="text-t400" aria-hidden />
+            <label htmlFor="q" className="sr-only">
+              Cari produk
+            </label>
+            <input
+              id="q"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Masukkan nama, ID, atau kata kunci produk"
+              className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-t300"
+            />
+            {q && (
+              <button aria-label="Hapus pencarian" onClick={() => setQ("")} className="rounded-full p-1 text-t400 hover:bg-t50">
+                <X size={16} />
               </button>
             )}
           </div>
-        </div>
-      </div>
-
-      {/* Type entry */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        {TYPE_CARDS.map((t) => {
-          const on = f.types.length === 1 && f.types[0] === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setF((s) => ({ ...s, types: on ? [] : [t.id] }))}
-              aria-pressed={on}
-              className={cx(
-                "group flex items-center gap-4 rounded-2xl border bg-white p-4 text-left transition-colors",
-                on ? "border-p500 ring-1 ring-p500" : "border-t100 hover:border-t300",
-              )}
-            >
-              <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", t.tint)}>
-                <t.icon size={20} aria-hidden />
-              </span>
-              <span className="flex-1">
-                <span className="flex items-baseline justify-between">
-                  <span className="font-semibold text-t900">{t.title}</span>
-                  <span className="text-sm font-semibold text-t400 tabular-nums">{typeCount(t.id)}</span>
-                </span>
-                <span className="text-xs text-t500">{t.desc}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Business Pillar">
-          {[{ id: "", name: "Semua pillar" }, ...PILLARS].map((p) => (
-            <button
-              key={p.id}
-              role="tab"
-              aria-selected={f.pillar === p.id}
-              onClick={() => setF((s) => ({ ...s, pillar: p.id, l1: "" }))}
-              className={cx("h-9 rounded-full px-4 text-sm font-medium", f.pillar === p.id ? "bg-t900 text-white" : "bg-white text-t600 hover:bg-t50")}
-            >
-              {p.name}
-            </button>
-          ))}
+          <button
+            onClick={() => setShowFilter(true)}
+            aria-label="Filter"
+            className="flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-t700 hover:bg-t50"
+          >
+            <SlidersHorizontal size={16} aria-hidden />
+            {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-p500 text-[11px] text-white">{activeCount}</span>}
+          </button>
         </div>
         <div className="flex rounded-full border border-t200 bg-white p-1" role="group" aria-label="Tampilan">
           {(
@@ -223,6 +165,22 @@ export default function KatalogPage() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* L0 tabs */}
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Business Pillar">
+        <span className="mr-1 text-xs text-t500">L0 · Business Pillar</span>
+        {[{ id: "", name: "Semua" }, ...PILLARS].map((p) => (
+          <button
+            key={p.id}
+            role="tab"
+            aria-selected={f.pillar === p.id}
+            onClick={() => setF((s) => ({ ...s, pillar: p.id, l1: "" }))}
+            className={cx("h-9 rounded-full px-4 text-[13px] font-semibold", f.pillar === p.id ? "bg-t900 text-white" : "bg-white text-t700 hover:bg-t50")}
+          >
+            {p.name} <span className="ml-1 font-normal opacity-60 tabular-nums">{p.id ? l4s.filter((e) => e.pillar === p.id).length : l4s.length}</span>
+          </button>
+        ))}
       </div>
 
       {activeCount > 0 && (
@@ -255,7 +213,7 @@ export default function KatalogPage() {
         </div>
       )}
 
-      {effectiveView === "pohon" && <TreeView l1s={visibleL1} filtered={new Set(filtered.map((x) => x.id))} searching={searching} />}
+      {effectiveView === "pohon" && <TreeView roots={visibleL0} filtered={new Set(filtered.map((x) => x.id))} searching={searching} />}
 
       {effectiveView === "daftar" && (
         <Card>
@@ -349,13 +307,13 @@ interface TreeCtx {
   searching: boolean;
 }
 
-const LEVEL_TAG: Record<string, string> = { l1: "L1", l2: "L2", l3: "L3", l4: "L4" };
+const LEVEL_TAG: Record<string, string> = { l0: "L0", l1: "L1", l2: "L2", l3: "L3", l4: "L4" };
 
 /** Satu baris pohon: chevron untuk buka/tutup, seluruh sisa baris bisa diklik ke halaman levelnya. */
 function TreeRow({ e, depth, ctx }: { e: Entity; depth: number; ctx: TreeCtx }) {
   const n = ctx.count(e);
   if (ctx.searching && n === 0) return null;
-  const isOpen = !!ctx.open[e.id] || (ctx.searching && depth < 3);
+  const isOpen = !!ctx.open[e.id] || (ctx.searching && depth < 4);
   const kids = (e.childIds.map(ctx.get).filter(Boolean) as Entity[]).filter((k) => k.level !== "l4" || !ctx.searching || ctx.filtered.has(k.id));
   const isLeaf = e.level === "l4";
   return (
@@ -377,6 +335,11 @@ function TreeRow({ e, depth, ctx }: { e: Entity; depth: number; ctx: TreeCtx }) 
           <span className="w-7 shrink-0 text-[10px] font-bold text-t400">{LEVEL_TAG[e.level]}</span>
           <span className={cx("truncate group-hover:text-p500", depth === 0 ? "font-semibold text-t900" : isLeaf ? "text-sm text-t700" : "text-t800")}>{e.name}</span>
           {!isLeaf && <span className="shrink-0 rounded-md bg-t50 px-2 py-0.5 text-[11px] text-t500 tabular-nums group-hover:bg-white">{n} produk</span>}
+          {isLeaf && e.status !== "Disetujui" && (
+            <span className={cx("shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium", e.status === "Dikembalikan" ? "bg-p50 text-p600" : e.status === "Menunggu Review" ? "bg-w50 text-w500" : "bg-t100 text-t600")}>
+              {e.status} · {completeness(e).pct}%
+            </span>
+          )}
           {e.level === "l3" && e.parentIds.length > 1 && <span className="shrink-0 rounded-md bg-i25 px-2 py-0.5 text-[11px] text-i500">muncul di {e.parentIds.length} portofolio</span>}
           <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-p500 opacity-0 transition-opacity group-hover:opacity-100">
             Buka {LEVEL_TAG[e.level]} <ArrowRight size={14} aria-hidden />
@@ -396,9 +359,14 @@ function TreeRow({ e, depth, ctx }: { e: Entity; depth: number; ctx: TreeCtx }) 
   );
 }
 
-function TreeView({ l1s, filtered, searching }: { l1s: Entity[]; filtered: Set<string>; searching: boolean }) {
+function TreeView({ roots, filtered, searching }: { roots: Entity[]; filtered: Set<string>; searching: boolean }) {
   const { get, all } = useStore();
-  const [open, setOpen] = useState<Record<string, boolean>>({ "l1-enterprise-connectivity": true, "l2-internet-dedicated": true, "l3-astinet": true });
+  const [open, setOpen] = useState<Record<string, boolean>>({
+    "l0-b2b-ict": true,
+    "l1-enterprise-connectivity": true,
+    "l2-enterprise-internet": true,
+    "l3-fixed-dedicated-internet": true,
+  });
   const ctx: TreeCtx = {
     open,
     toggle: (id) => setOpen((o) => ({ ...o, [id]: !o[id] })),
@@ -419,7 +387,7 @@ function TreeView({ l1s, filtered, searching }: { l1s: Entity[]; filtered: Set<s
         </button>
       </div>
       <ul className="divide-y divide-t50">
-        {l1s.map((e) => (
+        {roots.map((e) => (
           <TreeRow key={e.id} e={e} depth={0} ctx={ctx} />
         ))}
       </ul>

@@ -205,6 +205,7 @@ export function buildBase(): Record<string, Entity> {
         pillar: PILLAR_NAME[r.pillar],
         ownerUnit: "Product Management – Telkom Group",
         displayName: r.displayName,
+        icon: r.icon,
         tagline: r.tagline,
         description: `${r.tagline} ${r.displayName} adalah Business Portfolio di pillar ${PILLAR_NAME[r.pillar]}.`,
         customerNeeds: r.needs,
