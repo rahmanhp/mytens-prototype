@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, BookOpen, CheckCircle2, ChevronDown, Info, LogOut, PencilRuler, RotateCcw, Sparkles } from "lucide-react";
+import { AlertTriangle, Bell, BookOpen, CheckCircle2, ChevronDown, Info, LogOut, PencilRuler, RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { ChatDrawer } from "./chat";
 import { cx } from "./ui";
@@ -16,7 +16,10 @@ function greetingWord() {
   return "Semangat Malam";
 }
 
-export function Logo({ light = true }: { light?: boolean }) {
+export function Logo({ light = true, className }: { light?: boolean; className?: string }) {
+  if (light)
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src="/brand/mytens-dark.png" alt="MyTEnS" width={60} height={26} className={cx("h-[26px] w-auto", className)} />;
   return (
     <span className={cx("text-[15px] font-black tracking-tight", light ? "text-white" : "text-t900")}>
       My<span className={light ? "text-[#ffc94d]" : "text-p500"}>T</span>EnS
@@ -111,6 +114,81 @@ function UserMenu() {
   );
 }
 
+function NotificationBell() {
+  const { notifs, markAllRead } = useStore();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  useEffect(() => {
+    const h = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, []);
+  const unread = notifs.filter((n) => !n.read).length;
+  const ICON = { success: CheckCircle2, warning: AlertTriangle, info: Info };
+  const TONE = { success: "bg-g50 text-g600", warning: "bg-w50 text-w500", info: "bg-s50 text-s500" };
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : "Notifikasi"}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="relative grid size-9 place-items-center rounded-full text-t600 hover:bg-t50"
+      >
+        <Bell size={18} aria-hidden />
+        {unread > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-p500 px-1 text-[10px] font-bold text-white tabular-nums">{unread}</span>
+        )}
+      </button>
+      {open && (
+        <div role="dialog" aria-label="Notifikasi" className="animate-fade-up absolute top-12 right-0 z-50 w-[360px] overflow-hidden rounded-2xl border border-t100 bg-white shadow-xl">
+          <div className="flex items-center justify-between border-b border-t100 px-4 py-3">
+            <p className="text-sm font-semibold text-t900">Notifikasi</p>
+            {unread > 0 && (
+              <button onClick={markAllRead} className="text-xs font-semibold text-p500 hover:underline">
+                Tandai semua dibaca
+              </button>
+            )}
+          </div>
+          {notifs.length ? (
+            <ul className="scrollbar-thin max-h-[420px] divide-y divide-t100 overflow-y-auto">
+              {notifs.map((n) => {
+                const I = ICON[n.tone];
+                return (
+                  <li key={n.id}>
+                    <button
+                      onClick={() => {
+                        setOpen(false);
+                        markAllRead();
+                        if (n.href) router.push(n.href);
+                      }}
+                      className={cx("flex w-full gap-3 px-4 py-3 text-left hover:bg-t25", !n.read && "bg-p25/40")}
+                    >
+                      <span className={cx("grid size-8 shrink-0 place-items-center rounded-full", TONE[n.tone])}>
+                        <I size={15} aria-hidden />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-start justify-between gap-2">
+                          <span className="text-[13px] font-semibold text-t900">{n.title}</span>
+                          {!n.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-p500" aria-label="Belum dibaca" />}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-t600">{n.body}</span>
+                        <span className="mt-1 block text-[11px] text-t400">{n.at}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="px-4 py-8 text-center text-sm text-t500">Belum ada notifikasi.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Toast() {
   const { toast } = useStore();
   if (!toast) return null;
@@ -155,12 +233,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-2">
             <span className={cx("hidden rounded-full px-3 py-1 text-xs font-semibold sm:inline-flex", role === "po" ? "bg-s50 text-s500" : "bg-p50 text-p600")}>
-              Login sebagai {user.title}
+              {role === "po" ? "Masuk sebagai Product Owner" : `Login sebagai ${user.title}`}
             </span>
-            <button aria-label="Notifikasi" className="relative grid size-9 place-items-center rounded-full text-t600 hover:bg-t50">
-              <Bell size={18} aria-hidden />
-              <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-p500" />
-            </button>
+            <NotificationBell />
             <UserMenu />
           </div>
         </header>
