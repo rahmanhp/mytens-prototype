@@ -249,8 +249,8 @@ export function AmProduct({ e }: { e: Entity }) {
                   ["L2 · Product Portfolio", path[2]?.name],
                   ["L3 · Basic Product", path[3]?.name],
                   ["L4 · Varian", e.name],
-                  ["Technology Domain", String(e.values.techDomain ?? get(path[2]?.id ?? "")?.values.techDomain ?? "-")],
-                  ["OpCo", String(e.values.partner)],
+                  ["Technology Domain", String(e.values.techDomain ?? "-")],
+                  ["OpCo", String(e.values.opcoSource ?? e.opco)],
                   ["Lifecycle", e.lifecycle],
                   ["PIC produk", `${pic.name} · ${pic.role}`],
                 ] as const

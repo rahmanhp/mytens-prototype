@@ -318,6 +318,8 @@ export function buildBase(): Record<string, Entity> {
       values: {
         productId: r.productId,
         pillarName: r.pillarName,
+        opcoSource: r.opcoSource,
+        techDomain: r.techDomain,
         name: r.name,
         typeLabel: TYPE_LABEL[r.type as ProductType],
         lifecycle: r.lifecycle,

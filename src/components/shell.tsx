@@ -20,7 +20,7 @@ function greetingWord() {
 export function Logo({ light = true, className }: { light?: boolean; className?: string }) {
   if (light)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src="/brand/mytens-dark.png" alt="MyTEnS" width={60} height={26} className={cx("h-[26px] w-auto", className)} />;
+    return <img src="/brand/mytens-dark.png" alt="MyTEnS" width={60} height={26} className={cx("h-[26px] w-auto max-w-none self-start object-contain", className)} />;
   return (
     <span className={cx("text-[15px] font-black tracking-tight", light ? "text-white" : "text-t900")}>
       My<span className={light ? "text-[#ffc94d]" : "text-p500"}>T</span>EnS

@@ -197,6 +197,33 @@ def round_price(v):
     return round(v / 1_000) * 1_000
 
 
+# Urutan tampil (mengikuti desain iterasi 2); sisanya alfabetis sesuai sumber.
+L1_ORDER = ["Enterprise Connectivity", "Digital IT Services", "Enterprise Digital Solution", "WS NW / Traffic", "Satellite", "WS FTTH/X",
+            "Tower", "Data Centre", "Digital Platform", "Global Connectivity", "International Legacy", "B2C Digital Services",
+            "B2C Legacy", "B2C Broadband", "Ancillary Business"]
+L2_ORDER = {"Enterprise Connectivity": ["Enterprise Internet", "Datacom & NMS", "Fixed Voice (B2B)", "CPE Services"]}
+L3_ORDER = {"Enterprise Internet": ["Fixed Dedicated Internet", "Fixed Broadband Internet", "Wifi", "IP Transit", "Satellite Broadband"]}
+PALETTE = ["#293780", "#c72037", "#0f6b5e", "#6941c6", "#1570ef", "#027a48", "#b54708", "#1d2b6b", "#c11574", "#0e7090", "#475467"]
+LOGO_COLOR = {"B2B Astinet": "#293780", "B2B HSI": "#c72037", "B2B Managed SDWAN Service": "#0f6b5e", "Wifi Managed Services": "#6941c6",
+              "B2B IaaS": "#1570ef", "B2B Anti Virus & Protector": "#027a48", "B2B SIP Trunk": "#b54708", "BigBox": "#1d2b6b",
+              "B2B VPN IP": "#2d314a", "B2B Metro Ethernet E-LINE": "#155eef"}
+
+
+INITIALS = {"B2B Managed SDWAN Service": "SD", "Wifi Managed Services": "WF", "B2B VPN IP": "VP", "B2B Metro Ethernet E-LINE": "ME",
+            "B2B IP Transit": "IP", "B2B IPTV": "TV", "BigBox": "BB", "B2B Software Development": "SW", "SMS Advertising(Broadcasting)": "SA"}
+
+
+def order_key(r):
+    n1, n2, n3 = r["L1 Business Portfolio"], r["L2 Product Portfolio"], r["L3 Basic Product"]
+    o2 = L2_ORDER.get(n1, [])
+    o3 = L3_ORDER.get(n2, [])
+    return (L1_ORDER.index(n1) if n1 in L1_ORDER else 99,
+            o2.index(n2) if n2 in o2 else 50, n2,
+            o3.index(n3) if n3 in o3 else 50, n3)
+
+
+rows.sort(key=order_key)  # stabil: urutan L4 di dalam L3 tetap seperti sumber
+
 # ---------------------------------------------------------------- build -------
 l1s, l2s, l3s, l4s = [], [], [], []
 l1_by, l2_by, l3_by = {}, {}, {}
@@ -274,14 +301,14 @@ for r in rows:
 
     l4s.append({
         "id": id4, "productId": pid, "name": n4, "l3": x3["id"], "type": ptype,
-        "partner": partner, "opco": opco_short, "businessLine": n1, "pillarName": p["name"],
+        "partner": partner, "opco": opco_short, "opcoSource": opco or opco_short, "businessLine": n1, "pillarName": p["name"],
         "solutionCategory": "Connectivity" if dom in ("Internet", "Data Communication", "Satellite", "Infrastructure Services", "Tower") else "Digital",
         "classification": "POTS" if dom == "Voice & Communications" and "POTS" in n3 else "Non-POTS",
         "serviceUsage": "Layanan Telkom", "contractCategory": "GTMA (OBL), Own Channel",
         "solutionType": "Custom" if ptype == "custom" else "Standar", "techDomain": dom or "-",
         "lifecycle": lifecycle, "owner": POS[s % len(POS)], "source": "PRIME", "seed": s % 1000,
         "card": {"desc": desc, "fit": fit, "fitTags": tags, "priceLabel": plabel, "price": pval, "unit": punit,
-                 "initials": initials(n4), "color": x1["color"]},
+                 "initials": INITIALS.get(n4, initials(n4)), "color": LOGO_COLOR.get(n4, PALETTE[s % len(PALETTE)])},
     })
     x3["l4"].append(id4)
 
