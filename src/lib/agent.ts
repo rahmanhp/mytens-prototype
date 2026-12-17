@@ -397,7 +397,7 @@ function bankReco(env: AgentEnv, lead: string): ChatMsg {
     ],
     [
       { label: "Simulasikan harga SD-WAN untuk 26 lokasi", intent: "am.price", arg: "suite" },
-      { label: "Buka halaman bandingkan", intent: "nav.compare" },
+      { label: "Buka Halaman Perbandingan", intent: "nav.compare" },
       { label: "Buat ringkasan untuk pelanggan", intent: "am.brief" },
       { label: "Kenapa bukan Metro-E?", intent: "am.whynot" },
     ],
@@ -515,7 +515,7 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
         undefined,
         {
           after: "Kalau ada detail lain (jumlah poli, sistem yang sudah dipakai), ceritakan saja. Bisa jadi ada kombinasi produk yang lebih pas.",
-          ctx: { customer: "Rumah sakit swasta", sector: "Kesehatan", initials: "RS", need: "Antrean pasien, integrasi BPJS, notifikasi WhatsApp", status: "Belum ada produk yang cocok utuh" },
+          ctx: { customer: "Rumah sakit swasta", sector: "Kesehatan", initials: "RS", need: "Antrean pasien, integrasi BPJS, notifikasi WhatsApp", status: "Belum ada produk yang cocok" },
         },
       );
     case "am.escalated":
@@ -525,7 +525,7 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
     case "am.nodoc":
       return ai("Siap. Ceritakan saja: pelanggannya bergerak di bidang apa, berapa lokasi, masalah yang paling mengganggu, dan kira-kira anggarannya.", undefined, AM_PRESETS);
     case "am.formats":
-      return ai("Format yang bisa aku baca:\n\n- PDF, DOCX, XLSX (maks. 20 MB per file)\n- PNG/JPG yang jelas — teks harus terbaca, bukan foto miring atau buram\n- Maks. 5 file per percakapan\n\nFile ZIP perlu diekstrak dulu.", undefined, [
+      return ai("Format yang bisa aku baca:\n\n- PDF, DOCX, XLSX (maks. 20 MB per file)\n- PNG/JPG — teks harus terbaca, bukan foto miring atau buram\n- Maks. 5 file per percakapan\n\nFile ZIP perlu diekstrak dulu.", undefined, [
         { label: "Unggah ulang dokumen", intent: "ui.upload" },
         { label: "Pakai contoh RFP", intent: "ui.sample" },
       ]);

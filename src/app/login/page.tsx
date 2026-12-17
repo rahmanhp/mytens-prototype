@@ -31,7 +31,7 @@ export default function LoginPage() {
       <div className="relative hidden overflow-hidden lg:block">
         <HeroArt color="#293780" seed={3} />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Logo />
+          <Logo className="self-start" />
           <div className="max-w-md">
             <p className="mb-3 text-sm font-semibold text-[#ffc94d]">MyTEnS GoBeyond · Katalog Produk</p>
             <h1 className="text-4xl leading-tight font-bold">Satu katalog untuk semua produk Telkom dari portofolio sampai varian.</h1>
@@ -47,7 +47,7 @@ export default function LoginPage() {
             <Logo light={false} />
           </div>
           <h2 className="text-2xl font-bold text-t900">Masuk ke Prototype</h2>
-          <p className="mt-1 text-sm text-t500">Masuk tanpa password dan bisa ganti peran kapanpun sesuai kebutuhan melalui menu profil.</p>
+          <p className="mt-1 text-sm text-t500">Masuk tanpa password dan ganti peran kapanpun sesuai kebutuhan melalui menu profil.</p>
 
           <fieldset className="mt-8 space-y-3">
             <legend className="sr-only">Pilih peran</legend>

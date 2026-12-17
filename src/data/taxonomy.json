@@ -85,7 +85,7 @@
    "id": "l1-enterprise-digital-solution",
    "code": "BP-03",
    "name": "Enterprise Digital Solution",
-   "displayName": "AI & Analitik Data",
+   "displayName": "AI dan Analisis Data",
    "icon": "chart",
    "tagline": "Olah data jadi insight dan dasbor analitik.",
    "needs": [
@@ -237,7 +237,7 @@
    "id": "l1-international-legacy",
    "code": "BP-11",
    "name": "International Legacy",
-   "displayName": "Suara Internasional",
+   "displayName": "Telepon Internasional",
    "icon": "phone",
    "tagline": "Layanan voice internasional.",
    "needs": [
@@ -458,7 +458,7 @@
    "name": "AI & Big Data",
    "l1": "l1-enterprise-digital-solution",
    "techDomain": "AI & Analitycs",
-   "desc": "AI & Big Data adalah portofolio ai & analitik data di pillar B2B ICT.",
+   "desc": "AI & Big Data adalah portofolio ai dan analisis data di pillar B2B ICT.",
    "l3": [
     "l3-data-analytic"
    ]
@@ -682,7 +682,7 @@
    "name": "International Voice",
    "l1": "l1-international-legacy",
    "techDomain": "Voice & Communications",
-   "desc": "International Voice adalah portofolio suara internasional di pillar International Business.",
+   "desc": "International Voice adalah portofolio telepon internasional di pillar International Business.",
    "l3": [
     "l3-international-voice",
     "l3-messaging-hubbing-international-voice",

@@ -438,7 +438,7 @@ function FilterModal({
       footer={
         <>
           <Button variant="ghost" onClick={() => setD(EMPTY)}>
-            Atur ulang
+            Reset
           </Button>
           <Button
             variant="primary"

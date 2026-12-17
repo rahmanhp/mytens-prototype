@@ -137,7 +137,7 @@ export function AmAgentPage() {
             <p className="mt-2 text-[13px] text-t500">Belum ada dokumen.</p>
           )}
           <p className="mt-3 text-[11px] text-t500">
-            Didukung: PDF, DOCX, XLSX, PNG/JPG yang jelas · maks. {UPLOAD_RULES.maxMb} MB per file · maks. {UPLOAD_RULES.maxFiles} file per percakapan
+            Didukung: PDF, DOCX, XLSX, PNG/JPG · maks. {UPLOAD_RULES.maxMb} MB per file · maks. {UPLOAD_RULES.maxFiles} file per percakapan
           </p>
           <Button size="sm" variant={hasFailed ? "primary" : "secondary"} icon={hasFailed ? undefined : Plus} className="mt-3 w-full" onClick={() => fileRef.current?.click()}>
             {hasFailed ? "Unggah ulang" : "Tambah dokumen"}
@@ -158,7 +158,7 @@ export function AmAgentPage() {
               ))}
             </ul>
             <Button size="sm" variant="primary" className="mt-3 w-full" href={`/bandingkan${ctx.customer === "Bank Daerah Nusantara" ? "?ctx=bank" : ""}`}>
-              Buka halaman bandingkan
+              Buka Halaman Perbandingan
             </Button>
           </Card>
         )}

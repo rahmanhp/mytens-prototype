@@ -76,7 +76,7 @@ export function AmCategory({ e }: { e: Entity }) {
         </label>
         <input id="q-cat" value={q} onChange={(x) => setQ(x.target.value)} placeholder={`Cari di ${title}…`} className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-t300" />
       </div>
-      <ProductBrowser items={items} scope={e} q={q} onResetQuery={() => setQ("")} />
+      <ProductBrowser items={items} scope={e} q={q} onResetQuery={() => setQ("")} onQuery={setQ} />
     </div>
   );
 }

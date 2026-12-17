@@ -15,6 +15,7 @@ import {
   List,
   Phone,
   RadioTower,
+  SearchX,
   SatelliteDish,
   Server,
   Smartphone,
@@ -24,7 +25,7 @@ import {
 import { cardPrice, L1_FRIENDLY, PILLARS, TYPE_LABEL } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import type { Entity, ProductType } from "@/lib/types";
-import { Button, Card, cx, Empty } from "./ui";
+import { Button, Card, cx } from "./ui";
 
 /* ---------------- urutan "paling sering ditawarkan" ---------------- */
 
@@ -312,7 +313,19 @@ export function textMatch(e: Entity, q: string, l3name?: string) {
  * Daftar produk dengan filter, urutan, dan tampilan grid/list.
  * `scope` membatasi ke produk di bawah satu entitas (halaman kategori); tanpa scope = semua produk.
  */
-export function ProductBrowser({ items, scope, q, onResetQuery }: { items: Entity[]; scope?: Entity; q: string; onResetQuery?: () => void }) {
+export function ProductBrowser({
+  items,
+  scope,
+  q,
+  onResetQuery,
+  onQuery,
+}: {
+  items: Entity[];
+  scope?: Entity;
+  q: string;
+  onResetQuery?: () => void;
+  onQuery?: (q: string) => void;
+}) {
   const { get } = useStore();
   const [f, setF] = useState<F>(NONE);
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -388,7 +401,7 @@ export function ProductBrowser({ items, scope, q, onResetQuery }: { items: Entit
             <ViewToggle value={view} onChange={setView} />
           </div>
         </div>
-        <AgentNudge />
+        {rows.length > 0 && <AgentNudge />}
         {rows.length ? (
           <>
             <ProductGrid items={rows.slice(p * pageSize, p * pageSize + pageSize)} view={view} />
@@ -410,26 +423,39 @@ export function ProductBrowser({ items, scope, q, onResetQuery }: { items: Entit
             </div>
           </>
         ) : (
-          <Card>
-            <Empty
-              title={q.trim() ? `Belum ada produk untuk "${q.trim()}"` : "Tidak ada produk dengan filter ini"}
-              desc="Coba kata kunci lain atau kurangi filter. Kalau kamu tahu masalah pelanggannya, ceritakan ke Agent AI — ia bisa mencarikan produk yang cocok."
-              action={
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button
-                    onClick={() => {
-                      setF(NONE);
-                      onResetQuery?.();
-                    }}
-                  >
-                    Reset pencarian
-                  </Button>
-                  <Button variant="primary" icon={Sparkles} href="/asisten">
-                    Tanya Agent AI
-                  </Button>
-                </div>
-              }
-            />
+          <Card className="flex flex-col items-center px-6 py-12 text-center">
+            <div className="mb-4 grid size-14 place-items-center rounded-full bg-t50 text-t400">
+              <SearchX size={24} aria-hidden />
+            </div>
+            <p className="text-lg font-semibold text-t900">Produk tidak ditemukan</p>
+            <p className="mt-1 text-sm text-t500">Silakan periksa filter atau kata kunci yang kamu masukkan.</p>
+            {onQuery && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-t500">
+                Coba:
+                {["cloud", "server virtual", "IaaS", "data center"].map((x) => (
+                  <button key={x} onClick={() => onQuery(x)} className="rounded-full border border-t200 px-3 py-1 text-t700 hover:border-p300 hover:text-p500">
+                    {x}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="mt-5 flex max-w-xl flex-wrap items-center gap-4 rounded-2xl border border-s50 bg-s25 px-5 py-4 text-left text-[13px] text-s500">
+              <p className="min-w-[240px] flex-1">
+                Kamu bisa menceritakan kebutuhan pelanggan ke Agent AI jika masih belum menemukan produk yang cocok. Agent AI bisa menyarankan Solusi Custom jika rekomendasi produk lain belum ditemukan.
+              </p>
+              <Button variant="primary" icon={Sparkles} href="/asisten">
+                Tanya Agent AI
+              </Button>
+            </div>
+            <button
+              onClick={() => {
+                setF(NONE);
+                onResetQuery?.();
+              }}
+              className="mt-4 text-sm font-semibold text-p500 hover:underline"
+            >
+              Reset Filter
+            </button>
           </Card>
         )}
       </div>
@@ -440,7 +466,7 @@ export function ProductBrowser({ items, scope, q, onResetQuery }: { items: Entit
 export function AgentNudge() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-s50 bg-s25 px-4 py-3 text-[13px] text-t700">
-      <span>Bingung pilih yang mana? Ceritakan kebutuhan pelanggan atau unggah RFP, Agent AI akan merekomendasikan dan membandingkan produknya.</span>
+      <span>Bingung dalam menentukan produk yang cocok? Ceritakan kebutuhan pelanggan atau unggah RFP ke Agent AI untuk mendapatkan rekomendasi dan komparasi produk yang kamu pilih.</span>
       <Link href="/asisten" className="inline-flex items-center gap-1 font-semibold text-p500 hover:underline">
         Tanya Agent AI <ArrowRight size={14} aria-hidden />
       </Link>
@@ -468,7 +494,7 @@ function FilterPanel({
         <p className="font-semibold text-t900">Filter</p>
         {active > 0 && (
           <button onClick={reset} className="text-xs font-semibold text-p500 hover:underline">
-            Atur ulang
+            Reset
           </button>
         )}
       </div>
