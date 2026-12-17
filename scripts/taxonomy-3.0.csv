@@ -1,0 +1,228 @@
+L0 Business Pillar,L1 Business Portfolio,L2 Product Portfolio,L3 Basic Product,L4 Varian,Technology Domain,OpCo
+B2B ICT,Digital IT Services,BPO,BPO Services,Infomedia BPO*,IT & Managed Services,Infomedia
+B2B ICT,Digital IT Services,BPO,BPO Services,Sigma IOO,IT & Managed Services,Sigma
+B2B ICT,Digital IT Services,Cloud,CDN,B2B CDN,Cloud Services,Telkom (B2B)
+B2B ICT,Digital IT Services,Cloud,DC Colocation,Sigma Colocation IDC,Data Center,Sigma
+B2B ICT,Digital IT Services,Cloud,IaaS,B2B IaaS,Cloud Services,Telkom (B2B)
+B2B ICT,Digital IT Services,Cloud,IaaS,Digiserve IaaS*,Cloud Services,Digiserve
+B2B ICT,Digital IT Services,Cybersecurity Services,Cybersecurity Endpoint,B2B Anti Virus & Protector,Cybersecurity,Telkom (B2B)
+B2B ICT,Digital IT Services,Cybersecurity Services,Cybersecurity Professional Services,Digiserve Professional Service,Cybersecurity,Digiserve
+B2B ICT,Digital IT Services,IT Services,Application Services,B2B Software Development,IT & Managed Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Application Services,Government Solution*,IT & Managed Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Application Services,Managed Application,IT & Managed Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Application Services,Sigma Software Development,IT & Managed Services,Sigma
+B2B ICT,Digital IT Services,IT Services,Application Services,Software License*,IT & Managed Services,Sigma
+B2B ICT,Digital IT Services,IT Services,Application Services,Software Maintenance,IT & Managed Services,Sigma
+B2B ICT,Digital IT Services,IT Services,Digital Advertising Solutions,B2B Iklan,OTT & Platform Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Digital Agriculture,Ecosystem Agriculture,Digital Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Digital Commerce,PaDi,Digital Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Digital Education,B2B Ecosystem Education,Digital Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Digital Finance,Fintech Platform,Digital Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Digital Logistics,Ecosystem Logistic,Digital Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,Hardware & Devices Services,NuTech Hardware,IT & Managed Services,NuTech
+B2B ICT,Digital IT Services,IT Services,Hardware & Devices Services,Sigma Hardware,IT & Managed Services,Sigma
+B2B ICT,Digital IT Services,IT Services,IoT Services,Antares Eazy,IT & Managed Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,IT Managed Services,B2B IT Managed Services,IT & Managed Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,IT Managed Services,Manage Platform,IT & Managed Services,Telkom (B2B)
+B2B ICT,Digital IT Services,IT Services,IT Managed Services,Sigma IT Managed Services,IT & Managed Services,Sigma
+B2B ICT,Digital IT Services,IT Services,IT Professional Services,NuTech System Integration,IT & Managed Services,NuTech
+B2B ICT,Digital IT Services,IT Services,IT Professional Services,Sigma IT Consulting,IT & Managed Services,Sigma
+B2B ICT,Digital IT Services,IT Services,Messaging Services,SMS Advertising(Broadcasting),OTT & Platform Services,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,CPE Services,Hardware & Devices Services,B2B Manage Devices,IT & Managed Services,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,CPE Services,Hardware & Devices Services,PINS CPE,IT & Managed Services,PIN
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Asset Management,B2B Penyewaan Aset,Property,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,DC Colocation,B2B Neucentrix,Data Center,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,DC Interconnection,NeuCentrIX Interconnect,Data Center,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Global Link,Global Ethernet,Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Global Link,Global VPN,Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Infastructure Support Services,Calibration & Measurement,Infrastructure Services,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Metro E,B2B Metro Ethernet E-LINE,Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Network Managed Services,B2B Managed Network,Infrastructure Services,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Network Managed Services,Digiserve Managed Network,Infrastructure Services,Digiserve
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Satelitte Broadcast,TV Uplink Services,Satellite,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,SDWAN,B2B Managed SDWAN Service,Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,SL Domestik,B2B Sirkit Langganan (SL),Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,Transponder,B2B Transponder,Satellite,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,VPN IP,B2B VPN IP,Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,VPN IP,VPN Intranet,Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,VPN IP,VPN Lite,Data Communication,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,VSAT,B2B VSAT,Satellite,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Datacom & NMS,VSAT,B2B VSAT Starlink,Satellite,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Fixed Broadband Internet,B2B HSI,Internet,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Fixed Dedicated Internet,B2B Astinet,Internet,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Games,B2B Game Online,OTT & Platform Services,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,IP Transit,B2B IP Transit,Internet,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Music,B2B Music,OTT & Platform Services,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Satellite Broadband,Internet Satellite,Satellite,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Video/TV,B2B IPTV,OTT & Platform Services,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Wifi,Wifi Managed Services,Internet,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Enterprise Internet,Wifi,Wifi VAS & Add On,Internet,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Intelligent Network (IN),B2B Call Centre,Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Intelligent Network (IN),B2B Intelligent Network (IN),Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Intelligent Network (IN),B2B ISDN,Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Interconnection,B2B Call to Domestic OLO,Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Interconnection,B2B Interconnection,Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Voice POTS,B2B E1 - PBX,Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Voice POTS,B2B SIP Trunk,Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Connectivity,Fixed Voice (B2B),Voice POTS,B2B Voice POTS,Voice & Communications,Telkom (B2B)
+B2B ICT,Enterprise Digital Solution,AI & Big Data,Data Analytic,BigBox,AI & Analitycs,Telkom (B2B)
+B2C,B2C Broadband,Home Broadband,Fixed Broadband Internet,Telkomsel Home Broadband,Internet,Telkomsel
+B2C,B2C Broadband,Mobile Broadband,Mobile Internet,Telkomsel Mobile Broadband*,Internet,Telkomsel
+B2C,B2C Digital Services,Digital Advertising & A2P,Digital Advertising Solutions,Telkomsel Iklan,OTT & Platform Services,Telkomsel
+B2C,B2C Digital Services,Digital Advertising & A2P,Messaging Services,Telkomsel SMS A2P,OTT & Platform Services,Telkomsel
+B2C,B2C Digital Services,Mobile & Fixed Digital Lifestyle,Games,B2C Game Online,OTT & Platform Services,Telkomsel
+B2C,B2C Digital Services,Mobile & Fixed Digital Lifestyle,Music,B2C Music,OTT & Platform Services,Telkomsel
+B2C,B2C Digital Services,Mobile & Fixed Digital Lifestyle,VAS,B2C VAS,OTT & Platform Services,Telkomsel
+B2C,B2C Digital Services,Mobile & Fixed Digital Lifestyle,Video/TV,Telkomsel IPTV,OTT & Platform Services,Telkomsel
+B2C,B2C Digital Services,Other Mobile Digital Solution,DC Colocation,Telkomsel Colocation IDC,Data Center,Telkomsel
+B2C,B2C Digital Services,Other Mobile Digital Solution,Digital Agriculture,Telkomsel Digital Agriculture,Digital Services,Telkomsel
+B2C,B2C Digital Services,Other Mobile Digital Solution,Digital Education,Telkomsel Ecosystem Education,Digital Services,Telkomsel
+B2C,B2C Digital Services,Other Mobile Digital Solution,Digital Health,Telkomsel Health Platform,Digital Services,Telkomsel
+B2C,B2C Digital Services,Other Mobile Digital Solution,IoT Services,Telkomsel Smart Devices,IT & Managed Services,Telkomsel
+B2C,B2C Digital Services,Other Mobile Digital Solution,IT Managed Services,Telkomsel Managed Services,IT & Managed Services,Telkomsel
+B2C,B2C Digital Services,Other Mobile Digital Solution,SL Domestik,Telkomsel Sirkit Langganan (SL),Data Communication,Telkomsel
+B2C,B2C Legacy,Fixed Voice (B2C),Asset Management,Telkomsel Penyewaan Asset,Property,Telkomsel
+B2C,B2C Legacy,Fixed Voice (B2C),Voice POTS,Phone/Calls,Voice & Communications,Telkomsel
+B2C,B2C Legacy,Mobile Voice,Voice Mobile,Telkomsel Mobile Voice,Voice & Communications,Telkomsel
+B2C,B2C Legacy,SMS,Messaging & Hubbing,Telkomsel SMS P2P,Voice & Communications,Telkomsel
+Digital Infrastructure,Data Centre,DC Colocation,DC Colocation,Neutra DC Colocation IDC,Data Center,TDE
+Digital Infrastructure,Data Centre,DC Interconnection & Valued Addes Services,DC Value Added Services,Neutra DC Managed Services,Data Center,TDE
+Digital Infrastructure,Data Centre,DC Interconnection & Valued Addes Services,DC Value Added Services,Neutra DC VAS,Data Center,TDE
+Digital Infrastructure,Satellite,Satellite DownStream,Data Analytic,AIS Data,AI & Analitycs,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,Mobile Sattelite,Mobile Satellite Phone (MSP),Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,Satelitte Broadcast,Satellite News Gathering (SNG),Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,Satelitte Broadcast,TV Uplink Facilities,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,Satelitte Broadcast,TVRO Services,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,Satellite Broadband,Broadband Global Area Network (BGAN),Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,Satellite Broadband,Internet Merah Putih/Mangoes,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,Satellite Broadband,Internet Satellite,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,VSAT,Telkomsat VSAT,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,VSAT,Telkomsat VSAT Starlink*,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite DownStream,VSAT,VSAT IP,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite UpStream,Ground Segment,Telkomsat Ground Segment,Satellite,Telkomsat
+Digital Infrastructure,Satellite,Satellite UpStream,Transponder,Leased Capacity Services,Satellite,Telkomsat
+Digital Infrastructure,Tower,FTTT,Infrastructure & Transport Services,Tower Fiberization,Infrastructure Services,Mitratel
+Digital Infrastructure,Tower,Tower Ecosystem Services,Tower Infrastructure,Power Service,Tower,Mitratel
+Digital Infrastructure,Tower,Tower Ecosystem Services,Tower Solution,Tower Solution Services,Tower,Mitratel
+Digital Infrastructure,Tower,Tower Leasing,Tower Infrastructure,BTS Hotel Services,Tower,Mitratel
+Digital Infrastructure,Tower,Tower Leasing,Tower Infrastructure,IBS Services,Tower,Mitratel
+Digital Infrastructure,Tower,Tower Leasing,Tower Leasing,Reseller Services,Tower,Mitratel
+Digital Infrastructure,Tower,Tower Leasing,Tower Leasing,Tower Rent,Tower,Mitratel
+Digital Infrastructure,WS FTTH/X,FTTX Services,FTTX Access Services,Infraco Bitstream,Infrastructure Services,Infraco
+Digital Infrastructure,WS FTTH/X,FTTX Services,FTTX Access Services,Infraco VULA,Infrastructure Services,Infraco
+Digital Infrastructure,WS FTTH/X,FTTX Services,Infastructure Support Services,Access Managed Services*,Infrastructure Services,Telkom Akses
+Digital Infrastructure,WS FTTH/X,FTTX Services,Infastructure Support Services,Access Professional Services,Infrastructure Services,Telkom Akses
+Digital Infrastructure,WS FTTH/X,FTTX Services,MS FBB Services,Whitelabel FTTX Services,Infrastructure Services,Infraco
+Digital Infrastructure,WS FTTH/X,MS FBB,Infastructure Support Services,Construction & Installation,Infrastructure Services,Telkom Infra
+Digital Infrastructure,WS FTTH/X,MS FBB,Infastructure Support Services,Telkom Infra Maintenance Services,Infrastructure Services,Telkom Infra
+Digital Infrastructure,WS FTTH/X,MS FBB,Infastructure Support Services,Telkom Infra Power Supply,Infrastructure Services,Telkom Infra
+Digital Infrastructure,WS FTTH/X,MS FBB,Infastructure Support Services,Telkom Infra Site Management,Infrastructure Services,Telkom Infra
+Digital Infrastructure,WS FTTH/X,MS FBB,MS FBB Services,Infraco MS FBB,Infrastructure Services,Infraco
+Digital Infrastructure,WS FTTH/X,MS FBB,MS FBB Services,WISA,Infrastructure Services,Telkom (Wholesale)
+Digital Infrastructure,WS FTTH/X,MS FBB,MS FBB Services,WS MS FBB,Infrastructure Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,MS MBB,MS MBB Services,Manage Capacity,Infrastructure Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,MS MBB,MS MBB Services,Partnership Services,Infrastructure Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Application Services,Digital-SaaS,IT & Managed Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,CDN,WS CDN,Cloud Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Cybersecurity Endpoint,WS Anti Virus,Cybersecurity,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,DC Colocation,WS Colocation IDC,Data Center,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,DC Colocation,WS Neucentrix,Data Center,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Fixed Dedicated Internet,WS Astinet,Internet,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Games,WS Game Online,OTT & Platform Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Global Link,Leased Line International,Data Communication,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Ground Segment,WS Ground Segment,Satellite,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,IaaS,WS IaaS,Cloud Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Intelligent Network (IN),WS Call Centre,Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Intelligent Network (IN),WS Intelligent Network (IN),Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Interconnection,WS Call to Domestic OLO,Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Interconnection,WS Interconnection,Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,IoT Services,WS Smart Device,IT & Managed Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,IP Transit,Infraco IP Transit,Internet,Infraco
+Digital Infrastructure,WS NW / Traffic,Other WS NW,IP Transit,WS IP Transit,Internet,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Messaging & Hubbing,WS SMS Hubbing,Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Messaging & Hubbing,WS SMS P2P,Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Messaging Services,WS SMS A2P,OTT & Platform Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Metro E,MetroNexia,Data Communication,Infraco
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Metro E,WS Metro Ethernet E-LINE,Data Communication,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,SDWAN,WS Managed SDWAN Service,Data Communication,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,SL Domestik,Wavenexia,Data Communication,Infraco
+Digital Infrastructure,WS NW / Traffic,Other WS NW,SL Domestik,WS Sirkit Langganan,Data Communication,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Tower Leasing,Partnership Services,Tower,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Transponder,WS Transponder,Satellite,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,VAS,WS VAS,OTT & Platform Services,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Voice POTS,WS SIP Trunk,Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Voice POTS,WS Voice POTS,Voice & Communications,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,VPN IP,WS VPN IP,Data Communication,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,VSAT,WS VSAT,Satellite,Telkom (Wholesale)
+Digital Infrastructure,WS NW / Traffic,Other WS NW,Wifi,WS Wifi Roaming,Internet,Telkom (Wholesale)
+International Business,Digital Platform,CDN & Security,Application Services,Telin Software Development,IT & Managed Services,Telin
+International Business,Digital Platform,CDN & Security,CDN,Telin CDN,Cloud Services,Telin
+International Business,Digital Platform,CDN & Security,Cybersecurity Managed Services,Managed Application Protection,Cybersecurity,Telin
+International Business,Digital Platform,CDN & Security,Cybersecurity Managed Services,Managed Network Protection,Cybersecurity,Telin
+International Business,Digital Platform,CDN & Security,DC Colocation,Telin Colocation IDC,Data Center,Telin
+International Business,Digital Platform,CDN & Security,DC Value Added Services,Telin DC Managed Services,Data Center,Telin
+International Business,Digital Platform,CDN & Security,DC Value Added Services,Telin DC VAS,Data Center,Telin
+International Business,Digital Platform,CDN & Security,Digital Commerce,E-Commerce - Telin,Digital Services,Telin
+International Business,Digital Platform,CDN & Security,Hardware & Devices Services,Telin Managed Devices,IT & Managed Services,Telin
+International Business,Digital Platform,CDN & Security,IaaS,Telin Cloud Exchange (TCX),Cloud Services,Telin
+International Business,Digital Platform,CDN & Security,IaaS,Telin IaaS,Cloud Services,Telin
+International Business,Digital Platform,CDN & Security,IT Professional Services,Telin IT Consulting,IT & Managed Services,Telin
+International Business,Digital Platform,SMS A2P & OTT Messaging,Messaging Services,SMS A2P International,OTT & Platform Services,Telin
+International Business,Digital Platform,SMS A2P & OTT Messaging,Messaging Services,WABA (BSP),OTT & Platform Services,Telin
+International Business,Global Connectivity,International Internet & Traffic,Fixed Dedicated Internet,Telin Astinet,Internet,Telin
+International Business,Global Connectivity,International Internet & Traffic,Global Link,Intel Ethernet Private Line,Data Communication,Telin
+International Business,Global Connectivity,International Internet & Traffic,IP Transit,Telin IP Transit,Internet,Telin
+International Business,Global Connectivity,International Internet & Traffic,Mobile Internet,MNO-High Speed Internet,Internet,Telin
+International Business,Global Connectivity,International Internet & Traffic,Mobile Internet,MNO-Mobile Broadband,Internet,Telin
+International Business,Global Connectivity,International Internet & Traffic,Mobile Internet,MVNO Data,Internet,Telin
+International Business,Global Connectivity,International Internet & Traffic,SDWAN,Telin Managed SDWAN Service,Data Communication,Telin
+International Business,Global Connectivity,International Internet & Traffic,VPN IP,Telin VPN IP,Data Communication,Telin
+International Business,Global Connectivity,WS Subsea Cable and Circuit Lease (IPLC),Global Link,IPLC,Data Communication,Telin
+International Business,Global Connectivity,WS Subsea Cable and Circuit Lease (IPLC),Infrastructure & Transport Services,Backhaul Subsea,Infrastructure Services,Telin
+International Business,Global Connectivity,WS Subsea Cable and Circuit Lease (IPLC),Infrastructure & Transport Services,Cable Landing,Infrastructure Services,Telin
+International Business,Global Connectivity,WS Subsea Cable and Circuit Lease (IPLC),Infrastructure & Transport Services,Dark Fiber Services,Infrastructure Services,Telin
+International Business,International Legacy,International Voice,International Voice,Telin Fixed Voice,Voice & Communications,Telin
+International Business,International Legacy,International Voice,International Voice,Telin Mobile  Voice,Voice & Communications,Telin
+International Business,International Legacy,International Voice,Messaging & Hubbing,MVNO SMS,Voice & Communications,Telin
+International Business,International Legacy,International Voice,Messaging & Hubbing,Telin SMS Hubbing,Voice & Communications,Telin
+International Business,International Legacy,International Voice,Messaging & Hubbing,Telin SMS P2P,Voice & Communications,Telin
+International Business,International Legacy,International Voice,VAS,MVNO VAS,OTT & Platform Services,Telin
+International Business,International Legacy,International Voice,Voice Mobile,MVNO Voice,Voice & Communications,Telin
+International Business,International Legacy,International Voice,Wifi,Telin Wifi Roaming,Internet,Telin
+Others,Ancillary Business,Ancillary Business,Application Services,Digital Tax Hub,IT & Managed Services,Metra
+Others,Ancillary Business,Ancillary Business,Application Services,e-Meterai,IT & Managed Services,Metra
+Others,Ancillary Business,Ancillary Business,Application Services,SCALA,IT & Managed Services,Metranet
+Others,Ancillary Business,Ancillary Business,Asset Management,Hotel,Property,Telkom Property
+Others,Ancillary Business,Ancillary Business,Asset Management,Property Penyewaan Aset,Property,Telkom Property
+Others,Ancillary Business,Ancillary Business,Asset Management,Retail,Property,Telkom Property
+Others,Ancillary Business,Ancillary Business,Building Management,Facility Management,Property,Telkom Property
+Others,Ancillary Business,Ancillary Business,Building Management,Project & Construction Services,Property,Telkom Property
+Others,Ancillary Business,Ancillary Business,Digital Advertising Solutions,Programmatic Ads Services,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Commerce,Cazbox,Digital Services,Metranet
+Others,Ancillary Business,Ancillary Business,Digital Finance,Cash Management,Digital Services,SSI
+Others,Ancillary Business,Ancillary Business,Digital Finance,Cash Replenishment & First Level Maintenance,Digital Services,SSI
+Others,Ancillary Business,Ancillary Business,Digital Finance,Metra Online & Payment Solution,Digital Services,Metra
+Others,Ancillary Business,Ancillary Business,Digital Finance,Online & Payment Solution,Digital Services,Finnet
+Others,Ancillary Business,Ancillary Business,Digital Finance,Voucher,Digital Services,Finnet
+Others,Ancillary Business,Ancillary Business,Digital Health,Health Claim Management Services,Digital Services,AdMedika
+Others,Ancillary Business,Ancillary Business,Digital Health,(blank),Digital Services,AdMedika
+Others,Ancillary Business,Ancillary Business,Digital Logistics,Xooply,Digital Services,Metranet
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Activation,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Creative,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Digital Signage,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Media Placemet Digital,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Mobile Media,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Online Media,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Placement Konvensional,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Digital Media Agency,Uzone,OTT & Platform Services,Metranet
+Others,Ancillary Business,Ancillary Business,Games,Metranet Game Online,OTT & Platform Services,Metranet
+Others,Ancillary Business,Ancillary Business,IT Professional Services,Metra Consulting,IT & Managed Services,Metra
+Others,Ancillary Business,Ancillary Business,Media & Content Creative*,Content,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Media & Content Creative*,Printing,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Messaging Services,SMS Seluler Domestik,OTT & Platform Services,MDMedia
+Others,Ancillary Business,Ancillary Business,Music,Metranet Music,OTT & Platform Services,Metranet
+Others,Ancillary Business,Ancillary Business,Music,RBT,OTT & Platform Services,Metranet
+Others,Ancillary Business,Ancillary Business,Network Managed Services,Metra Managed Network,Infrastructure Services,Metra
+Others,Ancillary Business,Ancillary Business,Transportation,Transport Management,Property,Telkom Property
+Others,Ancillary Business,Ancillary Business,VAS,Metranet VAS,OTT & Platform Services,Metranet
+Others,Ancillary Business,Ancillary Business,Video/TV,Media Hub,OTT & Platform Services,MetraTV

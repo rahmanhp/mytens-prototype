@@ -1,4 +1,4 @@
-export type Level = "l1" | "l2" | "l3" | "l4";
+export type Level = "l0" | "l1" | "l2" | "l3" | "l4";
 export type Role = "po" | "am";
 export type Source = "PRIME" | "CMS";
 export type ProductType = "single" | "bundling" | "custom";
@@ -53,12 +53,27 @@ export interface PriceTier {
   label: string;
   monthly: number;
   install: number;
+  hint?: string;
 }
 export interface PriceModel {
   unit: string;
   tiers: PriceTier[];
   addons: { label: string; monthly: number }[];
   note?: string;
+  /** index tier yang diberi label "Paling banyak dipilih" */
+  popular?: number;
+}
+
+/** Ringkasan untuk kartu produk (tampilan AM, sudut pandang pelanggan). Data dummy. */
+export interface ProductCard {
+  desc: string;
+  fit: string;
+  fitTags: string[];
+  priceLabel: string;
+  price: number | null;
+  unit: string;
+  initials: string;
+  color: string;
 }
 
 export interface HistoryItem {
@@ -87,4 +102,6 @@ export interface Entity {
   type?: ProductType;
   lifecycle?: Lifecycle;
   price?: PriceModel | null;
+  card?: ProductCard;
+  opco?: string;
 }
