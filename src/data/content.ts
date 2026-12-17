@@ -138,6 +138,13 @@ export const L4_CONTENT: Record<string, Values> = {
     valueProps: ["Pindah otomatis ke jalur cadangan saat link utama putus", "Semua cabang dipantau dari satu dasbor", "Konfigurasi terpusat, tanpa teknisi di tiap cabang"],
     painPoints: ["Link cabang sering putus dan tidak ada cadangan", "Tim IT kecil kewalahan mengelola puluhan cabang", "Tidak ada visibilitas performa per cabang"],
     sla: "Availability 99,5% per bulan",
+    highlights: [
+      { q: "Otomatis", a: "Pindah ke jalur cadangan" },
+      { q: "99,5%", a: "SLA ketersediaan" },
+      { q: "1 dasbor", a: "Pantau semua cabang" },
+      { q: "24/7", a: "Dukungan teknis" },
+    ],
+    fitChips: ["Perbankan", "Ritel multi-cabang", "BUMN", "Logistik"],
     terms: ["Kontrak minimal 12 bulan", "Harga per site, belum termasuk PPN 11%", "Perangkat SD-WAN disediakan Telkom"],
     showInApp: true,
     featured: true,

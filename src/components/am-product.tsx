@@ -283,7 +283,7 @@ export function AmProduct({ e }: { e: Entity }) {
 
       <Modal open={sim} onClose={() => setSim(false)} title={`Simulasi harga · ${e.name}`} width="max-w-4xl">
         <div className="-mx-6 -my-5">
-          <PdpEstimator e={e} initialTier={tier} />
+          <PdpEstimator e={e} initialTier={tier} onAsk={() => setSim(false)} />
         </div>
       </Modal>
     </div>

@@ -53,7 +53,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </div>
 );
 
-export function PdpEstimator({ e, initialTier }: { e: Entity; initialTier?: number }) {
+export function PdpEstimator({ e, initialTier, onAsk }: { e: Entity; initialTier?: number; onAsk?: () => void }) {
   const { role } = useStore();
   const { setOpen, send } = useChat();
   const isSuite = e.id === "l4-b2b-managed-sdwan-service";
@@ -176,6 +176,7 @@ export function PdpEstimator({ e, initialTier }: { e: Entity; initialTier?: numb
         {role === "am" && (
           <button
             onClick={() => {
+              onAsk?.();
               setOpen(true);
               setTimeout(() => send(`Tolong buatkan ringkasan estimasi ${e.name} untuk pelanggan`, "am.brief", isSuite ? undefined : e.id), 700);
             }}
