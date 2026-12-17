@@ -2,43 +2,49 @@
 
 Prototipe interaktif untuk revamp **Katalog Produk**, **CMS**, dan **Agent AI** MyTEnS, berdasarkan PRD-96 v0.6 dan feedback review desain.
 
-## Isi prototipe
+## Isi prototipe (iterasi 2)
 
 | Halaman | Rute | Catatan |
 | --- | --- | --- |
 | Login peran | `/login` | Product Owner atau Account Manager, tanpa password |
-| Katalog Produk | `/katalog` | Pintu masuk: tipe produk (Single/Bundling/Solusi Custom) + taksonomi. Search, filter, unduh data (CSV). Tampilan Portofolio, Pohon taksonomi, Daftar produk |
-| Level 1 – Business Portfolio | `/katalog/l1/[id]` | Kebutuhan pelanggan, daftar L2 → L3 |
-| Level 2 – Product Portfolio | `/katalog/l2/[id]` | Contoh penggunaan, kartu Basic Product |
-| Level 3 – Basic Product | `/katalog/l3/[id]` | Value prop, panduan memilih varian, tabel perbandingan varian, FAQ, materi |
-| Level 4 – Detail Produk | `/produk/[id]` | PDP v4: TKDN, kalkulator estimasi, komposisi bundling/solusi, modal bandingkan, unduh materi, riwayat |
-| CMS Katalog | `/cms`, `/cms/[id]` | Khusus PO. Form per level; field PRIME terkunci, field CMS bisa diubah; draft → ajukan → simulasi disetujui |
-| Agent AI | `/asisten` + drawer di semua halaman | PO: pengingat data belum lengkap sesuai halaman, usulan konten ke draft. AM: curhat masalah pelanggan → rekomendasi → simulasi harga |
+| Katalog Produk | `/katalog` | **AM**: beranda Tanya Agent AI (bisa lampirkan dokumen), 15 kategori L1 per Business Pillar (L0), produk populer grid/list. **PO**: pohon taksonomi L0 → L4 dengan status persetujuan, tab L0, tampilan Portofolio/Pohon/Daftar |
+| Semua produk (AM) | `/katalog/semua` | Cari, filter (Business Pillar, kategori, tipe, harga, cocok untuk, penyedia), urutan, grid/list, hasil kosong |
+| Kategori / level | `/katalog/l0…l3/[id]` | AM: halaman kategori bahasa pelanggan. PO: halaman level L0–L3 |
+| Detail produk | `/produk/[id]` | AM: masalah pelanggan, paket, simulasi harga, materi, FAQ, info internal, sering ditawarkan bersama. PO: PDP lengkap |
+| Bandingkan (AM) | `/bandingkan` | Maks. 4 produk, "tampilkan perbedaan saja", konteks dari Agent AI |
+| CMS Katalog | `/cms`, `/cms/[id]` | Khusus PO. Tab L0–L4, validasi saat Ajukan, form dikunci saat Menunggu Review, konfirmasi sebelum keluar dari halaman, notifikasi |
+| Agent AI | `/asisten` + drawer | AM: unggah RFP → ringkasan kebutuhan → rekomendasi + perbandingan → simulasi harga → ringkasan untuk pelanggan; kasus dokumen gagal dibaca dan produk tidak cocok (diteruskan ke Solution Architect). PO: kelengkapan data dan status persetujuan |
 
 Tidak ada tombol "Tambah Produk". Produk baru lahir dari PRIME; CMS hanya mengubah konten.
 
 ## Data
 
-- `scripts/source-products.csv` — ekspor produk MyTEnS (27-08-2025).
-- `scripts/build_catalog.py` — menyusun taksonomi L1–L4 ke `src/data/taxonomy.json`. Jalankan ulang bila CSV berubah: `python3 scripts/build_catalog.py`.
-- `src/data/content.ts` — konten tulisan tangan untuk jalur demo (keluarga Astinet), harga ilustrasi.
+- `scripts/taxonomy-3.0.csv` — ekspor sheet "View Agt" dari *Taxonomy 3.0 Agt 26* (5 L0, 15 L1, 34 L2, 149 L3, 227 L4).
+- `scripts/build_catalog.py` — menyusun L0–L4 ke `src/data/taxonomy.json`, termasuk data kartu produk dummy (deskripsi, cocok untuk, harga). Jalankan ulang bila CSV berubah: `python3 scripts/build_catalog.py`.
+- `src/data/content.ts` — konten tulisan tangan untuk jalur demo (B2B Astinet, B2B Managed SDWAN, VPN IP, Metro-E).
+- `src/lib/compare.ts` — fakta perbandingan dan konteks demo Bank Daerah Nusantara.
 - `src/lib/fields.ts` — skema field per level dan sumbernya (PRIME vs CMS).
 
 Perubahan dari CMS disimpan di `localStorage` browser, jadi tiap orang punya data sendiri. Menu profil → **Reset data prototipe** mengembalikan ke kondisi awal.
 
-**Semua harga, nilai TKDN, nama PIC, dan pengelompokan L1/L2 adalah ilustrasi** untuk prototipe, bukan data resmi. Agent AI adalah simulasi berskrip (tanpa LLM).
+**Semua harga, deskripsi kartu, nilai TKDN, nama PIC, dan Product ID (kecuali B2B Astinet) adalah ilustrasi** untuk prototipe, bukan data resmi. Agent AI adalah simulasi berskrip (tanpa LLM); pembacaan dokumen juga disimulasikan.
 
 ## Menjalankan
 
 ```bash
 npm install
 npm run dev     # http://localhost:3000
+npm test        # uji happy flow (Vitest + Testing Library)
+npm run lint
+npm run typecheck
 npm run build   # cek sebelum push
 ```
+
+Aset merek: logo sidebar `public/brand/mytens-dark.*`, favicon dari `mytens-light.svg` (`src/app/favicon.ico`, `icon.png`, `apple-icon.png`, `public/brand/icon-*.png`).
 
 ## Branch & deploy
 
 - `dev` → preview deployment Vercel
 - `main` → production deployment Vercel
 
-Framework preset Vercel: **Next.js**, tanpa environment variable.
+Framework preset Vercel: **Next.js**, tanpa environment variable. Panduan push ada di `docs/PANDUAN-PUSH.md`.

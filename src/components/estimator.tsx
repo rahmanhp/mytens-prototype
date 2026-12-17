@@ -53,11 +53,11 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </div>
 );
 
-export function PdpEstimator({ e }: { e: Entity }) {
+export function PdpEstimator({ e, initialTier, onAsk }: { e: Entity; initialTier?: number; onAsk?: () => void }) {
   const { role } = useStore();
   const { setOpen, send } = useChat();
-  const isSuite = e.id === "l4-astinet-enterprise-connectivity-suite";
-  const [tier, setTier] = useState(Math.min(3, (e.price?.tiers.length ?? 1) - 1));
+  const isSuite = e.id === "l4-b2b-managed-sdwan-service";
+  const [tier, setTier] = useState(initialTier ?? Math.min(e.price?.popular ?? 0, (e.price?.tiers.length ?? 1) - 1));
   const [qty, setQty] = useState(1);
   const [months, setMonths] = useState(12);
   const [addons, setAddons] = useState<number[]>([]);
@@ -69,7 +69,7 @@ export function PdpEstimator({ e }: { e: Entity }) {
     return (
       <div className="mx-6 mb-6 flex items-start gap-3 rounded-xl bg-t25 p-4 text-sm text-t600">
         <CircleAlert size={18} className="mt-0.5 shrink-0 text-t400" aria-hidden />
-        Produk ini dihargai per proyek, jadi belum ada tarif dasar di PRIME. Hubungi PIC produk untuk menyusun penawaran.
+        Produk ini dihargai sesuai lingkup proyek, jadi belum ada tarif dasar. Hubungi PIC produk atau Solution Architect untuk menyusun penawaran.
       </div>
     );
   }
@@ -82,16 +82,16 @@ export function PdpEstimator({ e }: { e: Entity }) {
       <div className="space-y-5 p-6">
         {isSuite ? (
           <>
-            <Field label="Bandwidth kantor pusat (Astinet Premium)">
+            <Field label="B2B Astinet kantor pusat">
               <Seg label="Bandwidth kantor pusat" value={hq} onChange={setHq} options={SUITE.hq.map((h, i) => ({ v: i, l: h.label }))} />
             </Field>
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Jumlah cabang (SD-WAN)">
+              <Field label="Jumlah cabang (SD-WAN di pusat + cabang)">
                 <Stepper label="Jumlah cabang" value={branches} onChange={setBranches} max={200} />
               </Field>
               <Field label="Proteksi">
                 <label className="flex h-10 items-center gap-2 text-sm text-t700">
-                  <input type="checkbox" checked={ddos} onChange={(x) => setDdos(x.target.checked)} className="size-4 accent-p500" /> DDoS Protection
+                  <input type="checkbox" checked={ddos} onChange={(x) => setDdos(x.target.checked)} className="size-4 accent-p500" /> Proteksi DDoS
                 </label>
               </Field>
             </div>
@@ -133,7 +133,7 @@ export function PdpEstimator({ e }: { e: Entity }) {
           <p className="flex items-center gap-2 text-sm font-semibold text-t900">
             <Calculator size={16} aria-hidden /> Estimasi biaya
           </p>
-          <SourceChip source="PRIME" detail="tarif · 2 jam lalu" />
+          <SourceChip source="PRIME" detail="harga katalog" />
         </div>
         <div className="mt-4 space-y-2 text-[13px]">
           {"rows" in est
@@ -176,8 +176,9 @@ export function PdpEstimator({ e }: { e: Entity }) {
         {role === "am" && (
           <button
             onClick={() => {
+              onAsk?.();
               setOpen(true);
-              setTimeout(() => send(`Tolong buatkan ringkasan estimasi ${e.name} untuk pelanggan`, "am.brief"), 700);
+              setTimeout(() => send(`Tolong buatkan ringkasan estimasi ${e.name} untuk pelanggan`, "am.brief", isSuite ? undefined : e.id), 700);
             }}
             className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-p500 hover:underline"
           >

@@ -3,8 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, CircleAlert, Copy, ExternalLink, Maximize2, Sparkles, X } from "lucide-react";
-import { greet, productEstimate, respond, rupiah, suiteEstimate, SUITE, userMsg, type Block, type ChatChip, type ChatMsg, type PageCtx } from "@/lib/agent";
+import { AlertTriangle, ArrowRight, ArrowUp, Check, CircleAlert, Copy, ExternalLink, Maximize2, Minus, Paperclip, Send, Sparkles, X } from "lucide-react";
+import {
+  checkFile,
+  fileSize,
+  greet,
+  productEstimate,
+  respond,
+  rupiah,
+  suiteEstimate,
+  SUITE,
+  userMsg,
+  type Block,
+  type ChatChip,
+  type ChatMsg,
+  type FileInfo,
+  type PageCtx,
+} from "@/lib/agent";
+import { cardPrice } from "@/lib/catalog";
 import { LEVEL_SHORT } from "@/lib/fields";
 import { completeness, useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
@@ -19,14 +35,17 @@ interface ChatCtx {
   setPage: (p: PageCtx) => void;
   messages: ChatMsg[];
   typing: boolean;
-  send: (label: string, intent?: string, arg?: string) => void;
+  send: (label: string, intent?: string, arg?: string, files?: FileInfo[]) => void;
+  /** Handler untuk chip aksi UI (mis. buka pemilih file), didaftarkan oleh halaman Agent AI. */
+  setUiHandler: (fn: ((intent: string) => void) | null) => void;
   clear: () => void;
   play: (steps: { label: string; intent: string; arg?: string; page?: PageCtx }[]) => Promise<void>;
 }
 const C = createContext<ChatCtx | null>(null);
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
-  const { role, user, get, all } = useStore();
+  const { role, user, get, all, setCompare } = useStore();
+  const uiHandler = useRef<((intent: string) => void) | null>(null);
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<PageCtx>({ kind: "katalog" });
@@ -47,28 +66,36 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     const key = `${page.kind}:${page.id ?? ""}`;
     if (lastCtx.current[env.role] === key) return;
     lastCtx.current[env.role] = key;
+    if (page.kind === "asisten" && threads[env.role].length) return;
     setTyping(true);
     const t = setTimeout(() => {
       push(env.role, greet(env));
       setTyping(false);
     }, 550);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [env, open, page, push]);
 
   const send = useCallback(
-    (label: string, intent = "free", arg?: string) => {
+    (label: string, intent = "free", arg?: string, files?: FileInfo[]) => {
       if (!env) return;
-      push(env.role, userMsg(label));
+      if (intent.startsWith("ui.")) {
+        uiHandler.current?.(intent);
+        return;
+      }
+      push(env.role, userMsg(label, files));
       setTyping(true);
-      const delay = 650 + Math.min(label.length * 8, 900);
+      const delay = (files?.length ? 1400 : 650) + Math.min(label.length * 8, 900);
       setTimeout(() => {
-        const reply = respond(env, intent, arg, label);
+        const reply = respond(env, intent, arg, label, files);
         push(env.role, reply);
         setTyping(false);
+        if (reply.compareIds) setCompare(reply.compareIds);
         if (intent === "nav.cms" && env.page.id) router.push(`/cms/${env.page.id}`);
+        if (intent === "nav.compare") router.push("/bandingkan?ctx=bank");
       }, delay);
     },
-    [env, push, router],
+    [env, push, router, setCompare],
   );
 
   const clear = useCallback(() => {
@@ -100,7 +127,22 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <C.Provider value={{ open, setOpen, page, setPage, messages: role ? threads[role] : [], typing, send, clear, play }}>
+    <C.Provider
+      value={{
+        open,
+        setOpen,
+        page,
+        setPage,
+        messages: role ? threads[role] : [],
+        typing,
+        send,
+        clear,
+        play,
+        setUiHandler: (fn) => {
+          uiHandler.current = fn;
+        },
+      }}
+    >
       {children}
     </C.Provider>
   );
@@ -171,12 +213,15 @@ function ProductMini({ id }: { id: string }) {
   const parent = get(e.parentIds[0]);
   return (
     <Link href={`/produk/${e.id}`} className="group flex items-center gap-3 rounded-xl border border-t100 bg-white p-3 hover:border-p300">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg text-[11px] font-bold text-white" style={{ background: e.color }}>
-        {e.name.slice(0, 2).toUpperCase()}
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg text-[11px] font-bold text-white" style={{ background: e.card?.color ?? e.color }}>
+        {e.card?.initials ?? e.name.slice(0, 2).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-semibold text-t900 group-hover:text-p500">{e.name}</span>
-        <span className="block truncate text-xs text-t500">{parent?.name}</span>
+        <span className="block truncate text-xs text-t500">
+          {parent?.name}
+          {e.card && ` · ${cardPrice(e).value}`}
+        </span>
       </span>
       {e.type && <TypeTag type={e.type} className="h-5 text-[10px]" />}
     </Link>
@@ -231,7 +276,7 @@ function EstimateBlock({ b }: { b: Extract<Block, { kind: "estimate" }> }) {
   const [ddos, setDdos] = useState(true);
   const p = b.productId ? get(b.productId) : undefined;
   const [tier, setTier] = useState(0);
-  const [qty, setQty] = useState(b.productId?.includes("wms") || b.productId?.includes("wifi") ? 30 : 1);
+  const [qty, setQty] = useState(b.productId?.includes("wifi") ? 30 : 1);
 
   if (b.preset === "product" && (!p || !p.price)) return null;
   const est = b.preset === "suite" ? suiteEstimate(hq, branches, months, ddos) : productEstimate(p!, tier, qty, months, []);
@@ -242,7 +287,7 @@ function EstimateBlock({ b }: { b: Extract<Block, { kind: "estimate" }> }) {
         {b.preset === "suite" ? (
           <>
             <label className="flex flex-col gap-1">
-              Kantor pusat
+              Astinet kantor pusat
               <select className={sel} value={hq} onChange={(e) => setHq(+e.target.value)}>
                 {SUITE.hq.map((h, i) => (
                   <option key={h.label} value={i}>
@@ -287,7 +332,7 @@ function EstimateBlock({ b }: { b: Extract<Block, { kind: "estimate" }> }) {
         {b.preset === "suite" && (
           <label className="flex items-end gap-2 pb-1.5">
             <input type="checkbox" checked={ddos} onChange={(e) => setDdos(e.target.checked)} className="size-4 accent-p500" />
-            DDoS Protection
+            Proteksi DDoS
           </label>
         )}
       </div>
@@ -329,14 +374,34 @@ function EstimateBlock({ b }: { b: Extract<Block, { kind: "estimate" }> }) {
         </div>
       </div>
       <p className="flex gap-1.5 px-3 py-2 text-[11px] text-t500">
-        <CircleAlert size={13} className="mt-px shrink-0" aria-hidden /> Estimasi dari tarif PRIME, belum termasuk PPN 11%. Bukan penawaran resmi.
+        <CircleAlert size={13} className="mt-px shrink-0" aria-hidden /> Estimasi dari harga katalog, belum termasuk PPN 11%. Bukan penawaran resmi.
       </p>
     </div>
   );
 }
 
-function BlockView({ b }: { b: Block }) {
+const TONE: Record<string, string> = {
+  green: "bg-g50 text-g600",
+  dark: "bg-t100 text-t700",
+  blue: "bg-i50 text-i500",
+  amber: "bg-w50 text-w500",
+};
+
+function Logo2({ id }: { id: string }) {
   const { get } = useStore();
+  const e = get(id);
+  if (!e) return null;
+  return (
+    <span className="grid size-8 shrink-0 place-items-center rounded-lg text-[11px] font-bold text-white" style={{ background: e.card?.color ?? e.color }}>
+      {e.card?.initials ?? e.name.slice(0, 2).toUpperCase()}
+    </span>
+  );
+}
+
+function BlockView({ b }: { b: Block }) {
+  const { get, showToast } = useStore();
+  const { send } = useChat();
+  const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
   switch (b.kind) {
     case "checklist":
@@ -392,6 +457,145 @@ function BlockView({ b }: { b: Block }) {
       return <SuggestBlock b={b} />;
     case "estimate":
       return <EstimateBlock b={b} />;
+    case "rfp":
+      return (
+        <div className="rounded-xl border border-t100 bg-t25 p-4">
+          <p className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-s500">
+            Ringkasan RFP <span className="rounded-full bg-s50 px-2 py-0.5 text-[10px] font-semibold">dari dokumen</span>
+          </p>
+          <dl className="space-y-1.5 text-[13px]">
+            {b.rows.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[90px_1fr] gap-3">
+                <dt className="text-t500">{k}</dt>
+                <dd className="text-t800">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-[11px] text-t400">{b.source}</p>
+        </div>
+      );
+    case "reco":
+      return (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {b.items.map((it, i) => {
+            const e = get(it.id);
+            if (!e) return null;
+            return (
+              <div key={it.id} className={cx("flex flex-col rounded-xl border bg-white p-3.5", i === 0 && it.tone === "green" ? "border-g500 ring-1 ring-g500" : "border-t100")}>
+                <div className="flex items-start justify-between gap-2">
+                  <Logo2 id={it.id} />
+                  <span className={cx("rounded-full px-2 py-0.5 text-[10px] font-semibold", TONE[it.tone])}>{it.badge}</span>
+                </div>
+                <p className="mt-2 text-[13px] font-semibold text-t900">{e.name}</p>
+                <p className="text-[11px] text-t500">{get(e.parentIds[0])?.name}</p>
+                <ul className="mt-2 flex-1 space-y-1 text-[12px] text-t700">
+                  {it.pros.map((x) => (
+                    <li key={x} className="flex gap-1.5">
+                      <Check size={13} className="mt-0.5 shrink-0 text-g500" aria-hidden /> {x}
+                    </li>
+                  ))}
+                  {it.cons.map((x) => (
+                    <li key={x} className="flex gap-1.5 text-t500">
+                      <Minus size={13} className="mt-0.5 shrink-0 text-w500" aria-hidden /> {x}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 border-t border-t100 pt-2">
+                  {it.est ? (
+                    <>
+                      <p className="text-[10px] text-t400">Estimasi</p>
+                      <p className="text-sm font-bold text-t900 tabular-nums">{it.est}</p>
+                      <p className="text-[10px] text-t500">{it.estNote}</p>
+                    </>
+                  ) : (
+                    <p className="text-[12px] font-semibold text-t800">{it.priceText}</p>
+                  )}
+                  <Link href={`/produk/${e.id}`} className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-p500 hover:underline">
+                    Lihat detail produk <ArrowRight size={12} aria-hidden />
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      );
+    case "compareTable": {
+      const items = b.ids.map(get);
+      return (
+        <div>
+          <p className="mb-2 text-[12px] font-semibold text-t900">Perbandingan untuk kebutuhan pelanggan:</p>
+          <div className="scrollbar-thin overflow-x-auto rounded-xl border border-t100 bg-white">
+            <table className="w-full min-w-[520px] text-left text-[12px]">
+              <thead>
+                <tr className="border-b border-t100 text-t500">
+                  <th className="px-3 py-2 font-semibold" />
+                  {items.map((e, i) => (
+                    <th key={i} className={cx("px-3 py-2 font-semibold", i === b.best && "bg-g50/60 text-t900")}>
+                      {e?.name.replace(/^B2B /, "")}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((r) => (
+                  <tr key={r.label} className="border-b border-t50 last:border-0">
+                    <th scope="row" className="px-3 py-2 font-semibold text-t800">
+                      {r.label}
+                    </th>
+                    {r.values.map((v, i) => (
+                      <td key={i} className={cx("px-3 py-2", i === b.best && "bg-g50/60", r.weak[i] ? "text-w500" : r.label.startsWith("Sesuai") ? "text-g600" : "text-t700", r.label.startsWith("Estimasi") && "font-semibold text-t900")}>
+                        {v}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+    case "uploadError":
+      return (
+        <div className="space-y-2.5 rounded-xl border border-p100 bg-p25 p-3.5">
+          {b.items.map((it) => (
+            <div key={it.name}>
+              <p className="text-[13px] font-semibold text-p600">{it.name}</p>
+              <p className="text-[12px] text-t700">{it.reason}</p>
+            </div>
+          ))}
+        </div>
+      );
+    case "escalate":
+      return (
+        <div className="rounded-xl border border-s50 bg-s25 p-4">
+          <p className="text-[13px] font-semibold text-s500">{b.title}</p>
+          <p className="mt-1 text-[12px] text-t700">{b.desc}</p>
+          <ul className="mt-3 space-y-1 rounded-lg border border-t100 bg-white p-3 text-[12px] text-t700">
+            {b.lines.map((l) => (
+              <li key={l}>• {l}</li>
+            ))}
+          </ul>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant={sent ? "secondary" : "primary"}
+              icon={sent ? Check : Send}
+              disabled={sent}
+              onClick={() => {
+                setSent(true);
+                showToast("Ringkasan terkirim ke Solution Architect");
+                send("Kirim ke Solution Architect", "am.escalated");
+              }}
+            >
+              {sent ? "Terkirim" : "Kirim ke Solution Architect"}
+            </Button>
+            <Button size="sm" onClick={() => send("Ubah ringkasannya, tambahkan jumlah poli 12.", "am.nodoc")}>
+              Ubah ringkasan
+            </Button>
+          </div>
+        </div>
+      );
     case "summary":
       return (
         <div className="rounded-xl border border-t100 bg-white p-3">
@@ -412,9 +616,47 @@ function BlockView({ b }: { b: Block }) {
               <li key={l}>{l}</li>
             ))}
           </ul>
+          {b.share && (
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-t100 pt-3">
+              <Button
+                size="sm"
+                variant={sent ? "secondary" : "primary"}
+                icon={sent ? Check : Send}
+                disabled={sent}
+                onClick={() => {
+                  setSent(true);
+                  showToast("Ringkasan dikirim ke email pelanggan (simulasi)");
+                }}
+              >
+                {sent ? "Terkirim ke pelanggan" : "Kirim ke pelanggan"}
+              </Button>
+            </div>
+          )}
         </div>
       );
   }
+}
+
+export function FileChip({ f, onRemove }: { f: FileInfo; onRemove?: () => void }) {
+  return (
+    <div className={cx("flex max-w-[320px] items-center gap-3 rounded-xl border px-3 py-2.5", f.ok ? "border-t100 bg-white" : "border-p100 bg-p25")}>
+      <span className={cx("grid size-9 shrink-0 place-items-center rounded-lg text-[10px] font-bold uppercase", f.ok ? "bg-p25 text-p500" : "bg-p50 text-p600")}>{f.ext || "?"}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] font-semibold text-t900">{f.name}</span>
+        <span className="block text-[11px] text-t500">{fileSize(f.size)}</span>
+        {!f.ok && f.reason && (
+          <span className="flex items-center gap-1 text-[11px] text-p600">
+            <AlertTriangle size={11} aria-hidden /> {f.reason}
+          </span>
+        )}
+      </span>
+      {onRemove && (
+        <button aria-label={`Hapus ${f.name}`} onClick={onRemove} className="rounded-full p-1 text-t400 hover:bg-t50">
+          <X size={14} />
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function MessageList({ wide }: { wide?: boolean }) {
@@ -428,7 +670,10 @@ export function MessageList({ wide }: { wide?: boolean }) {
     <div className={cx("space-y-4", wide ? "mx-auto max-w-3xl" : "")} aria-live="polite">
       {messages.map((m) =>
         m.from === "user" ? (
-          <div key={m.id} className="animate-fade-up flex justify-end">
+          <div key={m.id} className="animate-fade-up flex flex-col items-end gap-2">
+            {m.files?.map((f) => (
+              <FileChip key={f.name} f={f} />
+            ))}
             <div className="max-w-[85%] rounded-2xl rounded-br-md bg-s500 px-3.5 py-2.5 text-[13px] text-white">{m.text}</div>
           </div>
         ) : (
@@ -443,6 +688,11 @@ export function MessageList({ wide }: { wide?: boolean }) {
               {m.blocks?.map((b, i) => (
                 <BlockView key={i} b={b} />
               ))}
+              {m.after && (
+                <div className="text-[13px] leading-relaxed text-t700">
+                  <Md text={m.after} />
+                </div>
+              )}
               {m.chips && m === lastAi && !typing && (
                 <div className="flex flex-wrap gap-2">
                   {m.chips.map((c: ChatChip) => (
@@ -478,14 +728,18 @@ export function MessageList({ wide }: { wide?: boolean }) {
   );
 }
 
-export function Composer({ big }: { big?: boolean }) {
+export function Composer({ big, attach, fileInput }: { big?: boolean; attach?: boolean; fileInput?: React.RefObject<HTMLInputElement | null> }) {
   const { send, typing } = useChat();
   const { role } = useStore();
   const [v, setV] = useState("");
+  const [files, setFiles] = useState<FileInfo[]>([]);
+  const ownInput = useRef<HTMLInputElement>(null);
+  const input = fileInput ?? ownInput;
   const submit = () => {
-    if (!v.trim() || typing) return;
-    send(v.trim());
+    if ((!v.trim() && !files.length) || typing) return;
+    send(v.trim() || "Tolong cek dokumen ini, produk apa yang cocok?", "free", undefined, files.length ? files : undefined);
     setV("");
+    setFiles([]);
   };
   return (
     <form
@@ -493,33 +747,66 @@ export function Composer({ big }: { big?: boolean }) {
         e.preventDefault();
         submit();
       }}
-      className={cx("flex items-end gap-2 rounded-2xl border border-t200 bg-white p-2 focus-within:border-s300", big && "shadow-sm")}
+      className={cx("rounded-2xl border border-t200 bg-white p-2 focus-within:border-s300", big && "shadow-sm")}
     >
-      <label htmlFor={big ? "composer-big" : "composer"} className="sr-only">
-        Pesan untuk Agent AI
-      </label>
-      <textarea
-        id={big ? "composer-big" : "composer"}
-        rows={big ? 2 : 1}
-        value={v}
-        onChange={(e) => setV(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            submit();
-          }
-        }}
-        placeholder={role === "am" ? "Ceritakan masalah pelanggan kamu…" : "Tanya soal kelengkapan data atau status produk…"}
-        className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-[13px] outline-none placeholder:text-t300"
-      />
-      <button
-        type="submit"
-        aria-label="Kirim"
-        disabled={!v.trim() || typing}
-        className="grid size-9 shrink-0 place-items-center rounded-xl bg-p500 text-white disabled:bg-t200"
-      >
-        <ArrowUp size={18} aria-hidden />
-      </button>
+      {files.length > 0 && (
+        <div className="flex flex-wrap gap-2 px-1 pb-2">
+          {files.map((f) => (
+            <FileChip key={f.name} f={f} onRemove={() => setFiles((x) => x.filter((y) => y.name !== f.name))} />
+          ))}
+        </div>
+      )}
+      <div className="flex items-end gap-2">
+        {attach && (
+          <>
+            <input
+              ref={input}
+              type="file"
+              multiple
+              className="sr-only"
+              aria-label="Lampirkan dokumen"
+              data-testid="chat-file"
+              onChange={(e) => {
+                const list = Array.from(e.target.files ?? []).slice(0, 5).map((f) => checkFile(f.name, f.size));
+                setFiles((x) => [...x, ...list].slice(0, 5));
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-t200 px-3 text-[12px] font-semibold text-t700 hover:border-t300"
+            >
+              <Paperclip size={14} aria-hidden /> Lampirkan
+            </button>
+          </>
+        )}
+        <label htmlFor={big ? "composer-big" : "composer"} className="sr-only">
+          Pesan untuk Agent AI
+        </label>
+        <textarea
+          id={big ? "composer-big" : "composer"}
+          rows={big ? 2 : 1}
+          value={v}
+          onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          placeholder={role === "am" ? (attach ? 'Tanya lanjutan, mis. "simulasikan harga SD-WAN"…' : "Ceritakan kebutuhan pelanggan kamu…") : "Tanya soal kelengkapan data atau status produk…"}
+          className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-[13px] outline-none placeholder:text-t300"
+        />
+        <button
+          type="submit"
+          aria-label="Kirim"
+          disabled={(!v.trim() && !files.length) || typing}
+          className="grid size-9 shrink-0 place-items-center rounded-xl bg-p500 text-white disabled:bg-t200"
+        >
+          <ArrowUp size={18} aria-hidden />
+        </button>
+      </div>
     </form>
   );
 }

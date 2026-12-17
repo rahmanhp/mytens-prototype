@@ -26,6 +26,7 @@ import {
   Target,
   UserRound,
 } from "lucide-react";
+import { AmProduct } from "@/components/am-product";
 import { EditButton, hrefOf } from "@/components/catalog-bits";
 import { useChat, usePageContext } from "@/components/chat";
 import { PdpEstimator } from "@/components/estimator";
@@ -41,10 +42,11 @@ const arr = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
 
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
-  const { get } = useStore();
+  const { get, role } = useStore();
   const e = get(id);
   usePageContext("l4", id);
   if (!e || e.level !== "l4") return <Empty title="Produk tidak ditemukan" desc="Produk ini tidak ada di katalog." action={<Button href="/katalog">Kembali ke Katalog</Button>} />;
+  if (role === "am") return <AmProduct e={e} />;
   return <Pdp e={e} />;
 }
 

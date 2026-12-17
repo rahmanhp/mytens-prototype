@@ -12,7 +12,7 @@ const ROLES: { id: Role; icon: React.ElementType; points: string[] }[] = [
   {
     id: "po",
     icon: PencilRuler,
-    points: ["Kelola konten L1–L4 lewat CMS", "Diingatkan Agent AI soal data yang belum lengkap", "Ajukan perubahan ke Approver"],
+    points: ["Kelola konten L0–L4 melalui CMS", "Diskusi kelengkapan data dengan Agent AI", "Ajukan perubahan ke Approver"],
   },
   {
     id: "am",
@@ -34,7 +34,7 @@ export default function LoginPage() {
           <Logo />
           <div className="max-w-md">
             <p className="mb-3 text-sm font-semibold text-[#ffc94d]">MyTEnS GoBeyond · Katalog Produk</p>
-            <h1 className="text-4xl leading-tight font-bold">Semua produk Telkom, dari portofolio sampai varian, dalam satu katalog.</h1>
+            <h1 className="text-4xl leading-tight font-bold">Satu katalog untuk semua produk Telkom dari portofolio sampai varian.</h1>
             <p className="mt-4 text-white/75">Prototipe revamp katalog, CMS, dan Agent AI. Pilih peran untuk melihat pengalaman masing-masing.</p>
           </div>
           <p className="text-xs text-white/50">Data dan harga di prototipe ini adalah ilustrasi, bukan penawaran resmi.</p>
@@ -46,8 +46,8 @@ export default function LoginPage() {
           <div className="mb-8 lg:hidden">
             <Logo light={false} />
           </div>
-          <h2 className="text-2xl font-bold text-t900">Masuk ke prototipe</h2>
-          <p className="mt-1 text-sm text-t500">Tidak perlu password. Kamu bisa ganti peran kapan saja dari menu profil.</p>
+          <h2 className="text-2xl font-bold text-t900">Masuk ke Prototype</h2>
+          <p className="mt-1 text-sm text-t500">Masuk tanpa password dan bisa ganti peran kapanpun sesuai kebutuhan melalui menu profil.</p>
 
           <fieldset className="mt-8 space-y-3">
             <legend className="sr-only">Pilih peran</legend>

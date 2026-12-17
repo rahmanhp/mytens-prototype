@@ -5,6 +5,14 @@ import type { FieldDef, Level } from "./types";
  * PRIME = golden record, read-only in CMS. CMS = narrative/marketing content, editable by Product Owner.
  */
 export const FIELDS: Record<Level, FieldDef[]> = {
+  l0: [
+    { key: "code", label: "Kode Business Pillar", source: "PRIME", kind: "text", group: "Identitas" },
+    { key: "name", label: "Nama Business Pillar", source: "PRIME", kind: "text", group: "Identitas" },
+    { key: "ownerUnit", label: "Unit Pemilik", source: "PRIME", kind: "text", group: "Identitas" },
+    { key: "description", label: "Deskripsi", source: "CMS", kind: "textarea", group: "Tampilan halaman", required: true, help: "Jelaskan cakupan Business Pillar ini dalam 1–2 kalimat." },
+    { key: "displayOrder", label: "Urutan tampil di Katalog", source: "CMS", kind: "number", group: "Pengaturan" },
+    { key: "visible", label: "Tampilkan di Katalog", source: "CMS", kind: "toggle", group: "Pengaturan" },
+  ],
   l1: [
     { key: "code", label: "Kode Business Portfolio", source: "PRIME", kind: "text", group: "Identitas" },
     { key: "name", label: "Nama Business Portfolio", source: "PRIME", kind: "text", group: "Identitas" },
@@ -46,8 +54,9 @@ export const FIELDS: Record<Level, FieldDef[]> = {
     { key: "typeLabel", label: "Tipe Produk", source: "PRIME", kind: "text", group: "Info Produk" },
     { key: "lifecycle", label: "Lifecycle", source: "PRIME", kind: "text", group: "Info Produk" },
     { key: "partner", label: "Pemilik / Subsidiaries", source: "PRIME", kind: "text", group: "Info Produk" },
-    { key: "solutionCategory", label: "Business Pillar", source: "PRIME", kind: "text", group: "Info Produk" },
-    { key: "businessLine", label: "Business Line", source: "PRIME", kind: "text", group: "Info Produk" },
+    { key: "pillarName", label: "Business Pillar (L0)", source: "PRIME", kind: "text", group: "Info Produk" },
+    { key: "solutionCategory", label: "Kategori Solusi", source: "PRIME", kind: "text", group: "Info Produk" },
+    { key: "businessLine", label: "Business Portfolio (L1)", source: "PRIME", kind: "text", group: "Info Produk" },
     { key: "classification", label: "Klasifikasi", source: "PRIME", kind: "text", group: "Info Produk" },
     { key: "serviceUsage", label: "Service Usage", source: "PRIME", kind: "text", group: "Info Produk" },
     { key: "contractCategory", label: "Kategori Kontrak", source: "PRIME", kind: "text", group: "Info Produk" },
@@ -77,12 +86,14 @@ export const FIELDS: Record<Level, FieldDef[]> = {
 };
 
 export const LEVEL_LABEL: Record<string, string> = {
+  l0: "Level 0 · Business Pillar",
   l1: "Level 1 · Business Portfolio",
   l2: "Level 2 · Product Portfolio",
   l3: "Level 3 · Basic Product",
   l4: "Level 4 · Product Variant",
 };
 export const LEVEL_SHORT: Record<string, string> = {
+  l0: "Business Pillar",
   l1: "Business Portfolio",
   l2: "Product Portfolio",
   l3: "Basic Product",
