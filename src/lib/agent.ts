@@ -23,10 +23,11 @@ export type Block =
   | { kind: "checklist"; entityId: string; items: { key: string; label: string }[] }
   | { kind: "products"; ids: string[]; title?: string }
   | { kind: "suggest"; entityId: string; field: string; label: string; value: string | string[] }
-  | { kind: "estimate"; preset: "suite" | "product"; productId?: string }
+  | { kind: "estimate"; preset: "suite" | "product"; productId?: string; branches?: number; ddos?: boolean }
   | { kind: "summary"; title: string; lines: string[]; share?: boolean }
   | { kind: "incomplete"; ids: string[] }
-  | { kind: "rfp"; rows: [string, string][]; source: string }
+  | { kind: "rfp"; rows: [string, string][]; source: string; title?: string; tag?: string; switchable?: boolean }
+  | { kind: "billCompare"; rows: [string, string, string][] }
   | { kind: "reco"; items: RecoItem[] }
   | { kind: "compareTable"; ids: string[]; best: number; rows: { label: string; values: string[]; weak: boolean[] }[] }
   | { kind: "uploadError"; items: { name: string; reason: string }[] }
@@ -43,11 +44,15 @@ export interface RecoItem {
   priceText?: string;
 }
 
+/** Jenis dokumen yang dikenali Agent AI. Menentukan pola respon. */
+export type DocKind = "rfp" | "bill" | "other";
+
 export interface FileInfo {
   name: string;
   size: number;
   ext: string;
   ok: boolean;
+  kind?: DocKind;
   reason?: string;
   note?: string;
 }
@@ -109,15 +114,37 @@ export function checkFile(name: string, size: number): FileInfo {
     return { ...base, ok: false, reason: `Format ${ext.toUpperCase() || "file"} belum didukung${mb > UPLOAD_RULES.maxMb ? ` · melebihi ${UPLOAD_RULES.maxMb} MB` : ""}`, note: "Tidak didukung" };
   if (mb > UPLOAD_RULES.maxMb) return { ...base, ok: false, reason: `Ukuran ${mb.toFixed(0)} MB melebihi ${UPLOAD_RULES.maxMb} MB`, note: "Terlalu besar" };
   if (UPLOAD_RULES.image.includes(ext)) return { ...base, ok: false, reason: "Teks di gambar terlalu buram untuk dibaca", note: "Gagal dibaca" };
-  return { ...base, ok: true, note: "Sudah dibaca Agent" };
+  return { ...base, ok: true, kind: docKind(name), note: "Sudah dibaca Agent" };
 }
+
+/** Simulasi pengenalan jenis dokumen dari nama & isi file. */
+export function docKind(name: string): DocKind {
+  if (/tagihan|invoice|bill|kwitansi|kontrak|contract/i.test(name)) return "bill";
+  if (/\bcv\b|resume|foto|photo|memo|internal|undangan|absensi/i.test(name)) return "other";
+  return "rfp";
+}
+
+export const DOC_LABEL: Record<DocKind, string> = { rfp: "RFP / TOR", bill: "tagihan provider lain", other: "bukan dokumen kebutuhan pelanggan" };
 
 export function fileSize(n: number) {
   return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
 /** Contoh RFP untuk demo (dipakai tombol "Pakai contoh RFP"). */
-export const SAMPLE_RFP: FileInfo = { name: "RFP_Jaringan_Bank_Daerah_Nusantara_2027.pdf", size: 2_516_582, ext: "pdf", ok: true, note: "Sudah dibaca Agent" };
+export const SAMPLE_RFP: FileInfo = { name: "RFP_Jaringan_Bank_Daerah_Nusantara_2027.pdf", size: 2_516_582, ext: "pdf", ok: true, kind: "rfp", note: "Sudah dibaca Agent" };
+/** Contoh tagihan dari provider lain (respon perbandingan layanan saat ini vs Telkom). */
+export const SAMPLE_BILL: FileInfo = { name: "Tagihan_Internet_PT_Sinar_Logistik_Nov2026.pdf", size: 1_258_291, ext: "pdf", ok: true, kind: "bill", note: "Sudah dibaca Agent" };
+
+const BILL_CTX: AmCtx = {
+  customer: "PT Sinar Logistik",
+  sector: "Logistik · Calon pelanggan",
+  initials: "SL",
+  locations: "13 (1 pusat, 12 gudang)",
+  need: "Ganti provider, koneksi lebih stabil",
+  budget: "≤ biaya saat ini (± Rp 54 jt/bulan)",
+  target: "Migrasi sebelum 31 Jan 2027",
+  source: "Diambil dari tagihan · bisa diedit",
+};
 
 function pageEntity(env: AgentEnv) {
   return env.page.id ? env.get(env.page.id) : undefined;
@@ -409,6 +436,88 @@ function bankReco(env: AgentEnv, lead: string): ChatMsg {
   );
 }
 
+function rfpReply(failedNote: string): ChatMsg {
+  return ai(
+    "Aku sudah baca RFP-nya. Ini kebutuhan utama pelanggan yang aku tangkap:",
+    [
+      {
+        kind: "rfp",
+        title: "Ringkasan RFP",
+        tag: "Terdeteksi: RFP",
+        switchable: true,
+        source: "Sumber: RFP hal. 3, 7, dan 12",
+        rows: [
+          ["Lokasi", "1 kantor pusat (Makassar) + 25 cabang di 4 provinsi"],
+          ["Masalah", "Link cabang sering putus, belum ada jalur cadangan, website pernah kena serangan DDoS"],
+          ["Target", "SLA ≥ 99,5%, jaringan dikelola terpusat, go-live Q2 2027"],
+          ["Anggaran", "± Rp 120 juta/bulan untuk seluruh lokasi"],
+        ],
+      },
+    ],
+    [
+      { label: "Sebagian cabang masih pakai broadband biasa, belum ada backup.", intent: "am.reco" },
+      { label: "Belum tahu, langsung rekomendasikan saja", intent: "am.reco" },
+    ],
+    {
+      after: `${failedNote}Satu hal yang belum ada di RFP: apakah cabang saat ini sudah pakai internet dari provider lain?`,
+      ctx: { ...BANK_CTX, status: "RFP terbaca", source: "Diambil dari RFP · bisa diedit" },
+    },
+  );
+}
+
+function billReply(failedNote: string): ChatMsg {
+  return ai(
+    "Aku sudah baca dokumennya. Ini **tagihan layanan dari provider lain**, bukan RFP, jadi aku bandingkan layanan yang sedang dipakai dengan produk Telkom yang setara.",
+    [
+      {
+        kind: "rfp",
+        title: "Isi tagihan",
+        tag: "Terdeteksi: tagihan provider lain",
+        switchable: true,
+        source: "Sumber: tagihan hal. 1–2",
+        rows: [
+          ["Pelanggan", "PT Sinar Logistik · gudang pusat Surabaya + 12 gudang"],
+          ["Layanan", "Broadband bisnis 100 Mbps (bandwidth bersama) di 13 lokasi"],
+          ["Biaya", "Rp 4.150.000/lokasi/bulan · total ± Rp 54 jt/bulan"],
+          ["Catatan", "3 kali kompensasi gangguan (Sep–Nov 2026) · kontrak berakhir 31 Jan 2027"],
+        ],
+      },
+      {
+        kind: "billCompare",
+        rows: [
+          ["Akses", "Broadband 100 Mbps, dibagi", "B2B Astinet 100 Mbps di pusat (1:1) + B2B Managed SDWAN di 13 lokasi"],
+          ["Jaminan layanan", "Tanpa SLA", "SLA 99,5–99,7%"],
+          ["Saat link putus", "Tidak ada cadangan", "Pindah otomatis ke jalur cadangan"],
+          ["Biaya per bulan", "± Rp 54 jt", "± Rp 45,5 jt (hemat ± 16%)"],
+        ],
+      },
+    ],
+    [
+      { label: "Simulasikan harga 13 lokasi", intent: "am.price", arg: "bill" },
+      { label: "Buat ringkasan perbandingan untuk pelanggan", intent: "am.brief", arg: "bill" },
+      { label: "Bandingkan dengan produk lain", intent: "nav.compare", arg: "bill" },
+    ],
+    {
+      after: `${failedNote}Kontraknya berakhir 31 Jan 2027, jadi waktu yang pas untuk menawarkan migrasi mulai Desember. Estimasi dari harga katalog, belum termasuk PPN 11%, bukan penawaran resmi.`,
+      ctx: { ...BILL_CTX, status: "Dibandingkan dengan B2B Astinet" },
+      compareIds: ["l4-b2b-astinet", "l4-b2b-managed-sdwan-service"],
+    },
+  );
+}
+
+function otherReply(name: string): ChatMsg {
+  return ai(
+    `Aku sudah baca **${name}**, tapi isinya bukan kebutuhan pelanggan: tidak ada lokasi, masalah, atau anggaran yang bisa aku pakai untuk mencari produk. Jadi aku belum merekomendasikan apa pun.`,
+    undefined,
+    [
+      { label: "Baca sebagai RFP / TOR", intent: "am.asrfp" },
+      { label: "Baca sebagai tagihan provider lain", intent: "am.asbill" },
+      { label: "Ceritakan tanpa dokumen", intent: "am.nodoc" },
+    ],
+    { after: "Kalau dokumen ini memang dari pelanggan, pilih jenisnya di bawah, atau unggah RFP/tagihan yang lain.", ctx: { status: "Dokumen bukan kebutuhan pelanggan" } },
+  );
+}
+
 function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: string, files?: FileInfo[]): ChatMsg {
   const e = pageEntity(env);
   switch (intent) {
@@ -438,31 +547,22 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
           ],
           { after: "Sambil menunggu, kamu juga bisa ceritakan kebutuhannya langsung. Misalnya jumlah lokasi, masalah yang dialami, dan perkiraan anggaran.", ctx: { status: "Menunggu dokumen yang bisa dibaca" } },
         );
-      const doc = good[0];
-      return ai(
-        `Aku sudah baca ${/rfp/i.test(doc.name) ? "RFP" : "dokumen"}-nya. Ini kebutuhan utama pelanggan yang aku tangkap:`,
-        [
-          {
-            kind: "rfp",
-            source: "Sumber: RFP hal. 3, 7, dan 12",
-            rows: [
-              ["Lokasi", "1 kantor pusat (Makassar) + 25 cabang di 4 provinsi"],
-              ["Masalah", "Link cabang sering putus, belum ada jalur cadangan, website pernah kena serangan DDoS"],
-              ["Target", "SLA ≥ 99,5%, jaringan dikelola terpusat, go-live Q2 2027"],
-              ["Anggaran", "± Rp 120 juta/bulan untuk seluruh lokasi"],
-            ],
-          },
-        ],
-        [
-          { label: "Sebagian cabang masih pakai broadband biasa, belum ada backup.", intent: "am.reco" },
-          { label: "Belum tahu, langsung rekomendasikan saja", intent: "am.reco" },
-        ],
-        {
-          after: `${bad.length ? `Catatan: ${bad.map((f) => f.name).join(", ")} belum bisa dibaca, jadi aku pakai dokumen yang terbaca saja. ` : ""}Satu hal yang belum ada di RFP: apakah cabang saat ini sudah pakai internet dari provider lain?`,
-          ctx: { ...BANK_CTX, status: "RFP terbaca", source: "Diambil dari RFP · bisa diedit" },
-        },
-      );
+      const doc = good.find((f) => f.kind === "bill") ?? good.find((f) => f.kind === "rfp") ?? good[0];
+      const failedNote = bad.length ? `Catatan: ${bad.map((f) => f.name).join(", ")} belum bisa dibaca, jadi aku pakai dokumen yang terbaca saja. ` : "";
+      if (doc.kind === "bill") return billReply(failedNote);
+      if (doc.kind === "other") return otherReply(doc.name);
+      return rfpReply(failedNote);
     }
+    case "am.doctype":
+      return ai("Mau aku baca dokumennya sebagai apa? Pilihan ini menentukan cara aku merespon.", undefined, [
+        { label: "Baca sebagai RFP / TOR", intent: "am.asrfp" },
+        { label: "Baca sebagai tagihan provider lain", intent: "am.asbill" },
+        { label: "Ceritakan tanpa dokumen", intent: "am.nodoc" },
+      ]);
+    case "am.asrfp":
+      return rfpReply("");
+    case "am.asbill":
+      return billReply("");
     case "am.reco":
       return bankReco(env, "Oke, berarti cabang butuh koneksi yang lebih andal plus jalur cadangan. Ini 3 produk yang paling relevan untuk jaringan cabangnya:");
     case "am.case":
@@ -530,6 +630,13 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
         { label: "Pakai contoh RFP", intent: "ui.sample" },
       ]);
     case "am.price": {
+      if (arg === "bill")
+        return ai(
+          "Ini simulasi untuk PT Sinar Logistik: B2B Managed SDWAN di 13 lokasi dan B2B Astinet 100 Mbps di gudang pusat. Ubah angkanya langsung di sini.",
+          [{ kind: "estimate", preset: "suite", branches: 12, ddos: false }],
+          [{ label: "Buat ringkasan perbandingan untuk pelanggan", intent: "am.brief", arg: "bill" }],
+          { ctx: { status: "Simulasi harga dibuat" } },
+        );
       if (arg === "suite" || (!arg && !e))
         return ai(
           "Ini simulasi untuk 1 kantor pusat dan 25 cabang: B2B Managed SDWAN di semua lokasi, B2B Astinet untuk kantor pusat, dan proteksi DDoS. Kamu bisa ubah angkanya langsung di sini — harga dari tarif katalog.",
@@ -563,6 +670,20 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
         [{ label: "Simulasikan harga SD-WAN untuk 26 lokasi", intent: "am.price", arg: "suite" }],
       );
     case "am.brief": {
+      if (arg === "bill")
+        return ai("Ini ringkasan perbandingan yang bisa kamu kirim ke PT Sinar Logistik. Cek lagi angkanya sebelum dikirim ya.", [
+          {
+            kind: "summary",
+            share: true,
+            title: "Ringkasan untuk PT Sinar Logistik",
+            lines: [
+              "Kondisi saat ini: broadband 100 Mbps bandwidth bersama di 13 lokasi, tanpa SLA, ± Rp 54 juta/bulan, 3 kali gangguan dalam 3 bulan terakhir.",
+              "Usulan Telkom: B2B Astinet 100 Mbps (dedicated 1:1) di gudang pusat dan B2B Managed SDWAN di 13 lokasi.",
+              "Manfaat: SLA 99,5–99,7%, pindah otomatis ke jalur cadangan saat link putus, semua lokasi dipantau dari satu dasbor.",
+              "Estimasi biaya: ± Rp 45,5 juta/bulan (hemat ± 16%, belum PPN). Migrasi bisa dimulai sebelum kontrak lama berakhir 31 Jan 2027.",
+            ],
+          },
+        ], undefined, { ctx: { status: "Ringkasan siap dikirim" } });
       if (arg && arg !== "suite") {
         const p = arg === "retail" ? env.get("l4-wifi-managed-services") : env.get(arg);
         return ai("Ini ringkasan yang bisa kamu kirim ke pelanggan. Sesuaikan nama pelanggan sebelum dikirim ya.", [
@@ -626,6 +747,7 @@ function amReply(intent: string, arg: string | undefined, env: AgentEnv, text?: 
     case "am.free": {
       const t = (text ?? "").toLowerCase();
       if (files?.length) return amReply("am.upload", undefined, env, text, files);
+      if (/tagihan|provider lain|ganti provider/.test(t)) return amReply("am.asbill", undefined, env, text);
       if (/rumah sakit|klinik|antrean|antrian|bpjs|whatsapp|pasien/.test(t)) return amReply("am.nomatch", undefined, env, text);
       if (/broadband|backup|cadangan/.test(t) && /cabang/.test(t)) return amReply("am.reco", undefined, env, text);
       if (/cabang|branch|sd-?wan|bank/.test(t)) return amReply("am.case", "bank", env);
@@ -656,7 +778,10 @@ export function greet(env: AgentEnv) {
 export function respond(env: AgentEnv, intent: string, arg?: string, text?: string, files?: FileInfo[]): ChatMsg {
   if (intent === "po.greet" || intent === "am.greet") return greet(env);
   if (intent === "nav.cms") return ai("Siap, aku bukakan halaman CMS-nya.");
-  if (intent === "nav.compare") return ai("Siap, aku bukakan halaman perbandingannya. Produk dari rekomendasi tadi sudah aku pilihkan.", undefined, undefined, { compareIds: BANK_CTX.ids });
+  if (intent === "nav.compare")
+    return ai("Siap, aku bukakan halaman perbandingannya. Produk dari rekomendasi tadi sudah aku pilihkan.", undefined, undefined, {
+      compareIds: arg === "bill" ? ["l4-b2b-astinet", "l4-b2b-managed-sdwan-service", "l4-b2b-vpn-ip"] : BANK_CTX.ids,
+    });
   if (env.role === "po") {
     if (intent === "free") {
       const t = (text ?? "").toLowerCase();
