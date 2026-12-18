@@ -501,7 +501,7 @@ function Pdp({ e }: { e: Entity }) {
                 <li key={x.id} className="relative flex gap-3 pb-3 last:pb-0">
                   {i < path.length - 1 && <span className="absolute top-6 bottom-0 left-[11px] w-px bg-t100" />}
                   <span className={cx("relative grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-bold", x.id === e.id ? "bg-p500 text-white" : "bg-t50 text-t500")}>
-                    L{i + 1}
+                    {x.level.toUpperCase()}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[11px] text-t400">{LEVEL_SHORT[x.level]}</span>
