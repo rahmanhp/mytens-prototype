@@ -113,7 +113,9 @@ export function checkFile(name: string, size: number): FileInfo {
   if (!UPLOAD_RULES.ok.includes(ext) && !UPLOAD_RULES.image.includes(ext))
     return { ...base, ok: false, reason: `Format ${ext.toUpperCase() || "file"} belum didukung${mb > UPLOAD_RULES.maxMb ? ` · melebihi ${UPLOAD_RULES.maxMb} MB` : ""}`, note: "Tidak didukung" };
   if (mb > UPLOAD_RULES.maxMb) return { ...base, ok: false, reason: `Ukuran ${mb.toFixed(0)} MB melebihi ${UPLOAD_RULES.maxMb} MB`, note: "Terlalu besar" };
-  if (UPLOAD_RULES.image.includes(ext)) return { ...base, ok: false, reason: "Teks di gambar terlalu buram untuk dibaca", note: "Gagal dibaca" };
+  // Simulasi: foto/scan yang diberi nama "scan"/"buram" dianggap tidak terbaca (kasus negatif 08); gambar lain terbaca.
+  if (UPLOAD_RULES.image.includes(ext) && /scan|buram|blur/i.test(name))
+    return { ...base, ok: false, reason: "Teks di gambar terlalu buram untuk dibaca", note: "Gagal dibaca" };
   return { ...base, ok: true, kind: docKind(name), note: "Sudah dibaca Agent" };
 }
 
@@ -445,7 +447,7 @@ function rfpReply(failedNote: string): ChatMsg {
         title: "Ringkasan RFP",
         tag: "Terdeteksi: RFP",
         switchable: true,
-        source: "Sumber: RFP hal. 3, 7, dan 12",
+        source: "Sumber: RFP hal. 2–5",
         rows: [
           ["Lokasi", "1 kantor pusat (Makassar) + 25 cabang di 4 provinsi"],
           ["Masalah", "Link cabang sering putus, belum ada jalur cadangan, website pernah kena serangan DDoS"],

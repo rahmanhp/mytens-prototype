@@ -144,8 +144,8 @@ export function AmHome() {
             <X size={16} />
           </button>
         )}
-        <Button type="submit" icon={SlidersHorizontal}>
-          Cari & filter
+        <Button type="submit" icon={SlidersHorizontal} aria-label="Cari & filter">
+          <span className="hidden sm:inline">Cari & filter</span>
         </Button>
       </form>
 
@@ -153,7 +153,7 @@ export function AmHome() {
       <section aria-labelledby="cat-title" className="space-y-4">
         <div>
           <h2 id="cat-title" className="text-lg font-bold text-t900">
-            Jelajahi Produk berdasarkan Kebutuhan
+            Jelajahi Produk berdasarkan Kategori
           </h2>
           <p className="text-sm text-t500">15 kategori dari 5 Business Pillar</p>
         </div>

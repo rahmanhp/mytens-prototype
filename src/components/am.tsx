@@ -231,7 +231,7 @@ export function CompareBar() {
   const router = useRouter();
   if (role !== "am" || !compare.length) return null;
   return (
-    <div className="animate-fade-up fixed bottom-6 left-1/2 z-30 flex w-[min(760px,calc(100%-2rem))] -translate-x-1/2 items-center gap-3 rounded-2xl bg-t900 px-4 py-3 text-white shadow-2xl md:ml-[60px]">
+    <div className="animate-fade-up fixed bottom-24 left-1/2 z-30 md:bottom-6 flex w-[min(760px,calc(100%-2rem))] -translate-x-1/2 items-center gap-3 rounded-2xl bg-t900 px-4 py-3 text-white shadow-2xl md:ml-[60px]">
       <p className="shrink-0 text-sm font-semibold">{compare.length} produk dipilih</p>
       <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
         {compare.map((id) => (
@@ -377,11 +377,11 @@ export function ProductBrowser({
           <p className="text-sm font-semibold text-t900" aria-live="polite">
             Menampilkan {rows.length} produk{q.trim() && <span className="font-normal text-t500"> untuk &ldquo;{q.trim()}&rdquo;</span>}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="sort">
               Urutkan
             </label>
-            <select id="sort" value={sort} onChange={(x) => setSort(x.target.value as typeof sort)} className="h-10 rounded-full border border-t200 bg-white px-4 text-[13px]">
+            <select id="sort" value={sort} onChange={(x) => setSort(x.target.value as typeof sort)} className="h-10 max-w-full rounded-full border border-t200 bg-white px-4 text-[13px]">
               <option value="popular">Urutkan: Paling sering ditawarkan</option>
               <option value="name">Urutkan: Nama A–Z</option>
               <option value="price">Urutkan: Harga terendah</option>
