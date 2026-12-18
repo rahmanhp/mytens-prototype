@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Bell, BookOpen, CheckCircle2, ChevronDown, Info, LogOut, PencilRuler, RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { CompareBar } from "./am";
-import { ChatDrawer } from "./chat";
+import { ChatDrawer, useChat } from "./chat";
 import { cx } from "./ui";
 
 function greetingWord() {
@@ -31,6 +31,7 @@ export function Logo({ light = true, className }: { light?: boolean; className?:
 function Sidebar() {
   const path = usePathname();
   const { role } = useStore();
+  const { clear: clearChat } = useChat();
   const items = [
     { href: "/katalog", label: "Produk & Solusi", icon: BookOpen, match: (p: string) => p.startsWith("/katalog") || p.startsWith("/produk") },
     { href: "/asisten", label: "Agent AI", icon: Sparkles, match: (p: string) => p.startsWith("/asisten") },
@@ -48,6 +49,10 @@ function Sidebar() {
             <Link
               key={it.href}
               href={it.href}
+              onClick={() => {
+                // Menu Agent AI selalu membuka beranda Agent AI (percakapan sebelumnya tetap di riwayat).
+                if (it.href === "/asisten" && role === "am") clearChat();
+              }}
               aria-current={active ? "page" : undefined}
               className={cx(
                 "flex flex-col items-center gap-1.5 px-2 py-4 text-center text-[12px] font-semibold",

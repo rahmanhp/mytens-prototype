@@ -11,14 +11,19 @@ import { renderAs } from "./utils";
 describe("Account Manager · katalog", () => {
   it("beranda: Agent AI, 15 kategori L1 dari 5 Business Pillar, dan produk populer", async () => {
     renderAs("am", <KatalogPage />);
-    expect(await screen.findByText("Temukan produk yang tepat untuk pelangganmu.")).toBeInTheDocument();
+    expect(await screen.findByText("Ceritakan kebutuhan pelanggan, Agent AI bantu solusikan")).toBeInTheDocument();
     expect(screen.getByText("227 produk")).toBeInTheDocument();
+    expect(screen.getByText("15 kategori dari 5 Business Pillar")).toBeInTheDocument();
+    expect(screen.queryByText(/Taxonomy 3\.0|L0: /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Belum ketemu\?/)).not.toBeInTheDocument();
     const tabs = screen.getByRole("tablist", { name: "Business Pillar" });
     expect(within(tabs).getAllByRole("tab")).toHaveLength(6);
     expect(screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/katalog/l1/"))).toHaveLength(15);
     await userEvent.click(within(tabs).getByRole("tab", { name: /B2B ICT/ }));
     expect(screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/katalog/l1/"))).toHaveLength(3);
     expect(screen.getAllByTestId("product-card")).toHaveLength(8);
+    // setiap produk punya logo merek
+    expect(document.querySelector('img[data-brand="astinet"]')).toBeInTheDocument();
   });
 
   it("beranda: ganti tampilan grid ke list", async () => {

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, ArrowUp, Check, CircleAlert, Copy, ExternalLink, Maximize2, Minus, Paperclip, Send, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, ArrowUp, Check, CircleAlert, Copy, ExternalLink, FileText, Maximize2, Minus, Paperclip, Send, Sparkles, X } from "lucide-react";
 import {
   checkFile,
   fileSize,
   greet,
   productEstimate,
+  SAMPLE_BILL,
+  SAMPLE_RFP,
   respond,
   rupiah,
   suiteEstimate,
@@ -29,6 +31,20 @@ import { Button, cx, IconButton, Progress, StatusTag, TypeTag } from "./ui";
 
 /* ---------------- context ---------------- */
 
+export type ScriptStep = { label: string; intent: string; arg?: string; page?: PageCtx; files?: FileInfo[] };
+
+/** Satu percakapan Agent AI. Riwayat contoh (seed) diputar ulang saat pertama dibuka. */
+export interface Conv {
+  id: string;
+  title: string;
+  sub: string;
+  at: string;
+  group: "Hari ini" | "Kemarin" | "7 hari terakhir";
+  messages: ChatMsg[];
+  seed?: ScriptStep[];
+  greet?: PageCtx;
+}
+
 interface ChatCtx {
   open: boolean;
   setOpen: (v: boolean) => void;
@@ -39,10 +55,19 @@ interface ChatCtx {
   send: (label: string, intent?: string, arg?: string, files?: FileInfo[]) => void;
   /** Handler untuk chip aksi UI (mis. buka pemilih file), didaftarkan oleh halaman Agent AI. */
   setUiHandler: (fn: ((intent: string) => void) | null) => void;
+  /** Mulai percakapan baru (percakapan aktif tetap tersimpan di riwayat). */
   clear: () => void;
-  play: (steps: { label: string; intent: string; arg?: string; page?: PageCtx }[]) => Promise<void>;
+  play: (steps: ScriptStep[]) => Promise<void>;
+  /** Riwayat percakapan peran aktif, terbaru di atas. Hanya yang sudah berisi pertanyaan pengguna. */
+  history: Conv[];
+  activeId: string | null;
+  openConv: (id: string) => void;
 }
 const C = createContext<ChatCtx | null>(null);
+
+let seq = 0;
+const newId = () => `c${Date.now().toString(36)}${(seq++).toString(36)}`;
+const short = (t: string) => (t.length > 46 ? `${t.slice(0, 44).trimEnd()}…` : t);
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   const { role, user, get, all, setCompare } = useStore();
@@ -50,7 +75,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<PageCtx>({ kind: "katalog" });
-  const [threads, setThreads] = useState<Record<Role, ChatMsg[]>>({ po: [], am: [] });
+  const [convs, setConvs] = useState<Record<Role, Conv[]>>(() => ({ po: seedHistory("po"), am: seedHistory("am") }));
+  const [active, setActive] = useState<Record<Role, string | null>>({ po: null, am: null });
+  const activeRef = useRef<Record<Role, string | null>>({ po: null, am: null });
   const [typing, setTyping] = useState(false);
   const lastCtx = useRef<Record<Role, string>>({ po: "", am: "" });
 
@@ -59,7 +86,38 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     [role, user, page, get, all],
   );
 
-  const push = useCallback((r: Role, m: ChatMsg) => setThreads((t) => ({ ...t, [r]: [...t[r], m] })), []);
+  const setActiveId = useCallback((r: Role, id: string | null) => {
+    activeRef.current[r] = id;
+    setActive((a) => ({ ...a, [r]: id }));
+  }, []);
+
+  const push = useCallback(
+    (r: Role, m: ChatMsg) => {
+      let id = activeRef.current[r];
+      if (!id) {
+        id = newId();
+        setActiveId(r, id);
+      }
+      const cid = id;
+      setConvs((all) => {
+        const list = all[r];
+        const cur = list.find((c) => c.id === cid);
+        const base: Conv = cur ?? { id: cid, title: "Percakapan baru", sub: "Baru dimulai", at: m.at, group: "Hari ini", messages: [] };
+        const next: Conv = {
+          ...base,
+          messages: [...base.messages, m],
+          title: base.title === "Percakapan baru" && m.from === "user" ? short(m.text) : base.title,
+          sub: m.ctx?.status ?? (m.from === "user" && m.files?.length ? `${m.files.length} dokumen dilampirkan` : base.sub),
+          at: `Hari ini, ${m.at}`,
+          group: "Hari ini",
+        };
+        return { ...all, [r]: [next, ...list.filter((c) => c.id !== cid)] };
+      });
+    },
+    [setActiveId],
+  );
+
+  const messages = useMemo(() => (role ? (convs[role].find((c) => c.id === active[role])?.messages ?? []) : []), [convs, active, role]);
 
   // contextual greeting whenever the assistant is visible on a new page
   useEffect(() => {
@@ -67,7 +125,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     const key = `${page.kind}:${page.id ?? ""}`;
     if (lastCtx.current[env.role] === key) return;
     lastCtx.current[env.role] = key;
-    if (page.kind === "asisten" && threads[env.role].length) return;
+    // Halaman Agent AI punya layar sapaan sendiri (AM) atau melanjutkan percakapan yang sedang dibuka.
+    if (page.kind === "asisten" && (env.role === "am" || messages.length)) return;
     setTyping(true);
     const t = setTimeout(() => {
       push(env.role, greet(env));
@@ -93,7 +152,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         setTyping(false);
         if (reply.compareIds) setCompare(reply.compareIds);
         if (intent === "nav.cms" && env.page.id) router.push(`/cms/${env.page.id}`);
-        if (intent === "nav.compare") router.push("/bandingkan?ctx=bank");
+        if (intent === "nav.compare") router.push(arg === "bill" ? "/bandingkan" : "/bandingkan?ctx=bank");
       }, delay);
     },
     [env, push, router, setCompare],
@@ -101,15 +160,39 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   const clear = useCallback(() => {
     if (!role) return;
-    setThreads((t) => ({ ...t, [role]: [] }));
+    setActiveId(role, null);
     lastCtx.current[role] = "";
-  }, [role]);
+  }, [role, setActiveId]);
+
+  const openConv = useCallback(
+    (id: string) => {
+      if (!env) return;
+      const r = env.role;
+      const conv = convs[r].find((c) => c.id === id);
+      if (!conv) return;
+      setActiveId(r, id);
+      if (conv.messages.length || !conv.seed) return;
+      // riwayat contoh: susun ulang percakapannya dari skrip
+      const msgs: ChatMsg[] = [];
+      if (conv.greet) msgs.push(greet({ ...env, page: conv.greet }));
+      let compareIds: string[] | undefined;
+      for (const s of conv.seed) {
+        msgs.push(userMsg(s.label, s.files));
+        const reply = respond({ ...env, page: s.page ?? env.page }, s.intent, s.arg, s.label, s.files);
+        if (reply.compareIds) compareIds = reply.compareIds;
+        msgs.push(reply);
+      }
+      if (compareIds) setCompare(compareIds);
+      setConvs((all) => ({ ...all, [r]: all[r].map((c) => (c.id === id ? { ...c, messages: msgs } : c)) }));
+    },
+    [env, convs, setActiveId, setCompare],
+  );
 
   /** Replays a scripted conversation (used by sample threads on the full Agent AI page). */
   const play = useCallback(
-    async (steps: { label: string; intent: string; arg?: string; page?: PageCtx }[]) => {
+    async (steps: ScriptStep[]) => {
       if (!env) return;
-      setThreads((t) => ({ ...t, [env.role]: [] }));
+      setActiveId(env.role, null);
       const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
       setTyping(true);
       await wait(500);
@@ -117,15 +200,17 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       for (const s of steps) {
         setTyping(false);
         await wait(700);
-        push(env.role, userMsg(s.label));
+        push(env.role, userMsg(s.label, s.files));
         setTyping(true);
         await wait(900);
-        push(env.role, respond({ ...env, page: s.page ?? env.page }, s.intent, s.arg, s.label));
+        push(env.role, respond({ ...env, page: s.page ?? env.page }, s.intent, s.arg, s.label, s.files));
       }
       setTyping(false);
     },
-    [env, push],
+    [env, push, setActiveId],
   );
+
+  const history = useMemo(() => (role ? convs[role].filter((c) => c.seed || c.messages.some((m) => m.from === "user")) : []), [convs, role]);
 
   return (
     <C.Provider
@@ -134,11 +219,14 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         setOpen,
         page,
         setPage,
-        messages: role ? threads[role] : [],
+        messages,
         typing,
         send,
         clear,
         play,
+        history,
+        activeId: role ? active[role] : null,
+        openConv,
         setUiHandler: (fn) => {
           uiHandler.current = fn;
         },
@@ -147,6 +235,55 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       {children}
     </C.Provider>
   );
+}
+
+/** Riwayat contoh untuk riset (percakapan lama). */
+function seedHistory(role: Role): Conv[] {
+  const c = (id: string, title: string, sub: string, at: string, group: Conv["group"], seed: ScriptStep[], greetPage?: PageCtx): Conv => ({
+    id,
+    title,
+    sub,
+    at,
+    group,
+    messages: [],
+    seed,
+    greet: greetPage,
+  });
+  if (role === "am")
+    return [
+      c("h-bank", "RFP Bank Daerah Nusantara", "3 produk direkomendasikan", "10.24", "Hari ini", [
+        { label: "Ini RFP dari Bank Daerah Nusantara. Mereka mau upgrade jaringan kantor pusat dan 25 cabang. Produk apa yang cocok?", intent: "free", files: [SAMPLE_RFP] },
+        { label: "Sebagian cabang masih pakai broadband biasa, belum ada backup.", intent: "am.reco" },
+      ]),
+      c("h-bill", "Tagihan internet PT Sinar Logistik", "Dibandingkan dengan B2B Astinet", "08.51", "Hari ini", [
+        { label: "Ini tagihan internet pelanggan dari provider lain. Bisa bantu cari pengganti dari Telkom?", intent: "free", files: [SAMPLE_BILL] },
+      ]),
+      c("h-rs", "RS swasta: antrean + BPJS", "Diteruskan ke Solution Architect", "Kemarin", "Kemarin", [
+        { label: "Pelanggan saya rumah sakit swasta. Mereka mau sistem antrean pasien yang terhubung ke BPJS dan bisa kirim notifikasi lewat WhatsApp. Ada produknya?", intent: "am.nomatch" },
+      ]),
+      c("h-retail", "Wifi untuk 30 toko retail", "Simulasi harga 30 lokasi", "14 Des", "7 hari terakhir", [
+        { label: "Klien retail mau wifi untuk 30 toko, tapi anggarannya terbatas.", intent: "am.case", arg: "retail" },
+      ]),
+      c("h-pemda", "Pemda pindah server ke cloud", "B2B IaaS dan NeuCentrIX", "13 Des", "7 hari terakhir", [
+        { label: "Pemda mau pindahkan server aplikasi layanan publik ke cloud.", intent: "am.case", arg: "pemda" },
+      ]),
+      c("h-kampus", "Kampus butuh internet & keamanan", "Ringkasan dikirim ke pelanggan", "12 Des", "7 hari terakhir", [
+        { label: "Kampus butuh internet yang kencang dan perlindungan dari serangan siber.", intent: "am.case", arg: "kampus" },
+      ]),
+    ];
+  return [
+    c("h-astinet", "Kelengkapan B2B Astinet", "Kontak PIC diusulkan ke draft", "09.12", "Hari ini", [
+      { label: "Kenapa dikembalikan?", intent: "po.returned", page: { kind: "l4", id: "l4-b2b-astinet" } },
+      { label: "Bantu isi Kontak PIC", intent: "po.fill", arg: "pic", page: { kind: "l4", id: "l4-b2b-astinet" } },
+    ], { kind: "l4", id: "l4-b2b-astinet" }),
+    c("h-status", "Status pengajuan minggu ini", "Ringkasan status persetujuan", "Kemarin", "Kemarin", [
+      { label: "Ringkas status persetujuan", intent: "po.status" },
+      { label: "Lihat yang dikembalikan", intent: "po.returnedAll" },
+    ], { kind: "asisten" }),
+    c("h-seo", "Keyword SEO B2B Managed SDWAN", "Usulan keyword diterapkan ke draft", "15 Des", "7 hari terakhir", [
+      { label: "Bantu isi Keyword SEO/SEM", intent: "po.fill", arg: "keywords", page: { kind: "l4", id: "l4-b2b-managed-sdwan-service" } },
+    ], { kind: "l4", id: "l4-b2b-managed-sdwan-service" }),
+  ];
 }
 
 export function useChat() {
@@ -270,9 +407,9 @@ function SuggestBlock({ b }: { b: Extract<Block, { kind: "suggest" }> }) {
 function EstimateBlock({ b }: { b: Extract<Block, { kind: "estimate" }> }) {
   const { get } = useStore();
   const [hq, setHq] = useState(1);
-  const [branches, setBranches] = useState(25);
+  const [branches, setBranches] = useState(b.branches ?? 25);
   const [months, setMonths] = useState(36);
-  const [ddos, setDdos] = useState(true);
+  const [ddos, setDdos] = useState(b.ddos ?? true);
   const p = b.productId ? get(b.productId) : undefined;
   const [tier, setTier] = useState(0);
   const [qty, setQty] = useState(b.productId?.includes("wifi") ? 30 : 1);
@@ -454,8 +591,13 @@ function BlockView({ b }: { b: Block }) {
     case "rfp":
       return (
         <div className="rounded-xl border border-t100 bg-t25 p-4">
-          <p className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-s500">
-            Ringkasan RFP <span className="rounded-full bg-s50 px-2 py-0.5 text-[10px] font-semibold">dari dokumen</span>
+          <p className="mb-2 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-s500">
+            {b.title ?? "Ringkasan RFP"} <span className="rounded-full bg-s50 px-2 py-0.5 text-[10px] font-semibold">{b.tag ?? "dari dokumen"}</span>
+            {b.switchable && (
+              <button onClick={() => send("Ubah jenis dokumen", "am.doctype")} className="ml-auto text-[11px] font-semibold text-p500 hover:underline">
+                {b.title === "Isi tagihan" ? "Bukan tagihan?" : "Bukan RFP?"} Ubah jenis
+              </button>
+            )}
           </p>
           <dl className="space-y-1.5 text-[13px]">
             {b.rows.map(([k, v]) => (
@@ -549,6 +691,34 @@ function BlockView({ b }: { b: Block }) {
         </div>
       );
     }
+    case "billCompare":
+      return (
+        <div>
+          <p className="mb-2 text-[12px] font-semibold text-t900">Perbandingan layanan saat ini dengan usulan Telkom:</p>
+          <div className="scrollbar-thin overflow-x-auto rounded-xl border border-t100 bg-white">
+            <table className="w-full min-w-[520px] text-left text-[12px]">
+              <thead>
+                <tr className="border-b border-t100 bg-t25 text-t500">
+                  <th className="px-3 py-2 font-semibold" />
+                  <th className="px-3 py-2 font-semibold">Saat ini (provider lain)</th>
+                  <th className="px-3 py-2 font-semibold">Usulan Telkom</th>
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map(([k, now, next], i) => (
+                  <tr key={k} className="border-b border-t50 last:border-0">
+                    <th scope="row" className="px-3 py-2 font-semibold text-t800">
+                      {k}
+                    </th>
+                    <td className="px-3 py-2 text-w500">{now}</td>
+                    <td className={cx("px-3 py-2", i === b.rows.length - 1 ? "font-bold text-g600" : "text-t800")}>{next}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
     case "uploadError":
       return (
         <div className="space-y-2.5 rounded-xl border border-p100 bg-p25 p-3.5">
@@ -629,6 +799,51 @@ function BlockView({ b }: { b: Block }) {
         </div>
       );
   }
+}
+
+/** Daftar riwayat percakapan, dikelompokkan per waktu. */
+export function HistoryList({ onPick, filter = "" }: { onPick?: () => void; filter?: string }) {
+  const { history, activeId, openConv, typing } = useChat();
+  const q = filter.trim().toLowerCase();
+  const rows = history.filter((c) => !q || `${c.title} ${c.sub}`.toLowerCase().includes(q));
+  const groups = (["Hari ini", "Kemarin", "7 hari terakhir"] as const).map((g) => [g, rows.filter((c) => c.group === g)] as const).filter(([, l]) => l.length);
+  if (!rows.length) return <p className="px-3 py-6 text-center text-xs text-t500">{q ? "Tidak ada percakapan yang cocok." : "Belum ada riwayat percakapan."}</p>;
+  return (
+    <nav aria-label="Riwayat percakapan" className="space-y-3">
+      {groups.map(([g, list]) => (
+        <div key={g}>
+          <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-t400 uppercase">{g}</p>
+          <ul className="space-y-0.5">
+            {list.map((c) => {
+              const on = c.id === activeId;
+              const doc = c.seed?.some((s) => s.files?.length) || c.messages.some((m) => m.files?.length);
+              return (
+                <li key={c.id}>
+                  <button
+                    disabled={typing}
+                    aria-current={on ? "true" : undefined}
+                    onClick={() => {
+                      openConv(c.id);
+                      onPick?.();
+                    }}
+                    className={cx("w-full rounded-xl px-3 py-2.5 text-left disabled:opacity-60", on ? "bg-p25" : "hover:bg-t50")}
+                  >
+                    <span className="flex items-start gap-2">
+                      <span className={cx("flex-1 text-[13px] font-semibold", on ? "text-p600" : "text-t900")}>{c.title}</span>
+                      {doc && <FileText size={13} className={cx("mt-0.5 shrink-0", on ? "text-p500" : "text-t400")} aria-label="Dengan dokumen" />}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-t500">
+                      {c.sub} · {c.at}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
 }
 
 export function FileChip({ f, onRemove }: { f: FileInfo; onRemove?: () => void }) {
@@ -722,13 +937,33 @@ export function MessageList({ wide }: { wide?: boolean }) {
   );
 }
 
-export function Composer({ big, attach, fileInput }: { big?: boolean; attach?: boolean; fileInput?: React.RefObject<HTMLInputElement | null> }) {
+export function Composer({
+  big,
+  attach,
+  fileInput,
+  placeholder,
+  addFiles,
+}: {
+  big?: boolean;
+  attach?: boolean;
+  fileInput?: React.RefObject<HTMLInputElement | null>;
+  placeholder?: string;
+  /** Halaman bisa menambahkan lampiran dari luar composer (mis. area tarik-lepas). */
+  addFiles?: React.RefObject<((f: FileInfo[]) => void) | null>;
+}) {
   const { send, typing } = useChat();
   const { role } = useStore();
   const [v, setV] = useState("");
   const [files, setFiles] = useState<FileInfo[]>([]);
   const ownInput = useRef<HTMLInputElement>(null);
   const input = fileInput ?? ownInput;
+  useEffect(() => {
+    if (!addFiles) return;
+    addFiles.current = (f) => setFiles((x) => [...x, ...f].slice(0, 5));
+    return () => {
+      addFiles.current = null;
+    };
+  }, [addFiles]);
   const submit = () => {
     if ((!v.trim() && !files.length) || typing) return;
     send(v.trim() || "Tolong cek dokumen ini, produk apa yang cocok?", "free", undefined, files.length ? files : undefined);
@@ -789,7 +1024,7 @@ export function Composer({ big, attach, fileInput }: { big?: boolean; attach?: b
               submit();
             }
           }}
-          placeholder={role === "am" ? (attach ? 'Tanya lanjutan, mis. "simulasikan harga SD-WAN"…' : "Ceritakan kebutuhan pelanggan kamu…") : "Tanya soal kelengkapan data atau status produk…"}
+          placeholder={placeholder ?? (role === "am" ? (attach ? 'Tanya lanjutan, mis. "simulasikan harga SD-WAN"…' : "Ceritakan kebutuhan pelanggan kamu…") : "Tanya soal kelengkapan data atau status produk…")}
           className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-[13px] outline-none placeholder:text-t300"
         />
         <button

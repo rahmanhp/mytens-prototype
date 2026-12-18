@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Calculator, FileSearch, MessageSquarePlus, PencilLine, Play, Search, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { Calculator, ChevronLeft, FileSearch, MessageSquarePlus, PencilLine, Play, Search, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { AmAgentPage } from "@/components/am-agent";
-import { Composer, MessageList, useChat, usePageContext } from "@/components/chat";
+import { Composer, HistoryList, MessageList, useChat, usePageContext } from "@/components/chat";
 import { hrefOf } from "@/components/catalog-bits";
 import { Card, cx, TypeTag } from "@/components/ui";
 import type { PageCtx } from "@/lib/agent";
@@ -94,6 +95,7 @@ function PoAgentPage() {
   usePageContext("asisten");
   const { role, get } = useStore();
   const { messages, play, clear, typing } = useChat();
+  const router = useRouter();
   const [active, setActive] = useState<number | null>(null);
   if (!role) return null;
   const scripts = SCRIPTS[role];
@@ -142,6 +144,8 @@ function PoAgentPage() {
               </li>
             ))}
           </ul>
+          <p className="px-2 pt-5 pb-2 text-[11px] font-semibold tracking-wide text-t400 uppercase">Riwayat percakapan</p>
+          <HistoryList onPick={() => setActive(null)} />
         </div>
         <p className="border-t border-t100 p-4 text-[11px] text-t400">Klik contoh untuk memutar ulang percakapan simulasi dari awal.</p>
       </Card>
@@ -149,6 +153,12 @@ function PoAgentPage() {
       {/* Conversation */}
       <Card className="flex min-w-0 flex-col overflow-hidden">
         <header className="flex items-center gap-3 border-b border-t100 px-6 py-4">
+          <button
+            onClick={() => (window.history.length > 1 ? router.back() : router.push("/katalog"))}
+            className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-t200 pr-3.5 pl-2.5 text-[13px] font-semibold text-t700 hover:border-t300"
+          >
+            <ChevronLeft size={16} aria-hidden /> Kembali
+          </button>
           <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-p500 to-s500 text-white">
             <Sparkles size={18} aria-hidden />
           </span>
