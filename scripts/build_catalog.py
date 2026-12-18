@@ -13,6 +13,10 @@ import hashlib
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from brand_map import brand_of  # noqa: E402  logo mock per merek (public/brand/products/<brand>.svg)
 
 HERE = os.path.dirname(__file__)
 rows = list(csv.DictReader(open(os.path.join(HERE, "taxonomy-3.0.csv"), encoding="utf-8")))
@@ -308,7 +312,7 @@ for r in rows:
         "solutionType": "Custom" if ptype == "custom" else "Standar", "techDomain": dom or "-",
         "lifecycle": lifecycle, "owner": POS[s % len(POS)], "source": "PRIME", "seed": s % 1000,
         "card": {"desc": desc, "fit": fit, "fitTags": tags, "priceLabel": plabel, "price": pval, "unit": punit,
-                 "initials": INITIALS.get(n4, initials(n4)), "color": LOGO_COLOR.get(n4, PALETTE[s % len(PALETTE)])},
+                 "initials": INITIALS.get(n4, initials(n4)), "brand": brand_of(n4, n3, n2, n1, dom), "color": LOGO_COLOR.get(n4, PALETTE[s % len(PALETTE)])},
     })
     x3["l4"].append(id4)
 

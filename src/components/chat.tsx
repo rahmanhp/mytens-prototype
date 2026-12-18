@@ -21,6 +21,7 @@ import {
   type PageCtx,
 } from "@/lib/agent";
 import { cardPrice } from "@/lib/catalog";
+import { BrandLogo } from "./brand-logo";
 import { LEVEL_SHORT } from "@/lib/fields";
 import { completeness, useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
@@ -213,9 +214,7 @@ function ProductMini({ id }: { id: string }) {
   const parent = get(e.parentIds[0]);
   return (
     <Link href={`/produk/${e.id}`} className="group flex items-center gap-3 rounded-xl border border-t100 bg-white p-3 hover:border-p300">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg text-[11px] font-bold text-white" style={{ background: e.card?.color ?? e.color }}>
-        {e.card?.initials ?? e.name.slice(0, 2).toUpperCase()}
-      </span>
+      <BrandLogo e={e} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-semibold text-t900 group-hover:text-p500">{e.name}</span>
         <span className="block truncate text-xs text-t500">
@@ -390,12 +389,7 @@ const TONE: Record<string, string> = {
 function Logo2({ id }: { id: string }) {
   const { get } = useStore();
   const e = get(id);
-  if (!e) return null;
-  return (
-    <span className="grid size-8 shrink-0 place-items-center rounded-lg text-[11px] font-bold text-white" style={{ background: e.card?.color ?? e.color }}>
-      {e.card?.initials ?? e.name.slice(0, 2).toUpperCase()}
-    </span>
-  );
+  return e ? <BrandLogo e={e} size="sm" /> : null;
 }
 
 function BlockView({ b }: { b: Block }) {

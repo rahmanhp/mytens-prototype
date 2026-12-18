@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { ArrowRight, Download, Paperclip, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowRight, Download, Paperclip, Search, SlidersHorizontal, X } from "lucide-react";
 import { AM_EXAMPLES, checkFile, type FileInfo } from "@/lib/agent";
-import { L1_FRIENDLY, PILLARS, PILLAR_NAME } from "@/lib/catalog";
+import { L1_FRIENDLY, PILLARS } from "@/lib/catalog";
 import { l4Under, useStore } from "@/lib/store";
 import type { Entity } from "@/lib/types";
 import { L1_ICON, L1_TINT, POPULAR, ProductGrid, ViewToggle } from "./am";
 import { DownloadModal } from "./catalog-bits";
 import { FileChip, useChat, usePageContext } from "./chat";
-import { Button, Card, cx, HeroArt } from "./ui";
+import { Button, cx, HeroArt } from "./ui";
 
 /** Beranda Account Manager: tanya Agent AI dulu, lalu jelajahi kategori dan produk populer. */
 export function AmHome() {
@@ -56,7 +56,7 @@ export function AmHome() {
         <div className="relative px-6 py-8 sm:px-8">
           <p className="text-sm font-semibold text-[#ffc94d]">Agent AI MyTEnS</p>
           <h2 id="ask-title" className="mt-1 max-w-2xl text-2xl font-bold text-white">
-            Temukan produk yang tepat untuk pelangganmu.
+            Ceritakan kebutuhan pelanggan, Agent AI bantu solusikan
           </h2>
           <form
             onSubmit={(e) => {
@@ -155,7 +155,7 @@ export function AmHome() {
           <h2 id="cat-title" className="text-lg font-bold text-t900">
             Jelajahi Produk berdasarkan Kebutuhan
           </h2>
-          <p className="text-sm text-t500">15 kategori dari 5 Business Pillar (L0) · Taxonomy 3.0</p>
+          <p className="text-sm text-t500">15 kategori dari 5 Business Pillar</p>
         </div>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Business Pillar">
           {[{ id: "", name: "Semua" }, ...PILLARS].map((p) => (
@@ -186,9 +186,6 @@ export function AmHome() {
                       <span className="shrink-0 text-[11px] text-t400 tabular-nums">{l4Under(all, e).length} produk</span>
                     </span>
                     <span className="mt-0.5 block text-[13px] text-t600">{String(e.values.tagline ?? "")}</span>
-                    <span className="mt-1 block text-[11px] text-t400">
-                      L0: {PILLAR_NAME[e.pillar]} · L1: {e.name}
-                    </span>
                   </span>
                 </Link>
               );
@@ -214,16 +211,6 @@ export function AmHome() {
         </div>
         <ProductGrid items={popular} view={view} />
       </section>
-
-      <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <p className="text-sm text-t700">
-          <Sparkles size={16} className="mr-1.5 inline text-p500" aria-hidden />
-          Belum ketemu? Agent AI bisa membaca RFP pelanggan dan membandingkan produk untukmu.
-        </p>
-        <Button variant="primary" href="/asisten">
-          Buka Agent AI
-        </Button>
-      </Card>
 
       <DownloadModal open={dl} onClose={() => setDl(false)} filtered={l4s} total={l4s} />
     </div>
