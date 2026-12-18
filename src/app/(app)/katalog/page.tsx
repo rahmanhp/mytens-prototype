@@ -147,7 +147,7 @@ function PoKatalog() {
             {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-p500 text-[11px] text-white">{activeCount}</span>}
           </button>
         </div>
-        <div className="flex rounded-full border border-t200 bg-white p-1" role="group" aria-label="Tampilan">
+        <div className="scrollbar-thin flex max-w-full overflow-x-auto rounded-full border border-t200 bg-white p-1" role="group" aria-label="Tampilan">
           {(
             [
               ["portofolio", "Portofolio", LayoutGrid],
@@ -159,7 +159,7 @@ function PoKatalog() {
               key={id}
               onClick={() => setView(id)}
               aria-pressed={effectiveView === id}
-              className={cx("flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium", effectiveView === id ? "bg-p500 text-white" : "text-t600 hover:bg-t50")}
+              className={cx("flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap", effectiveView === id ? "bg-p500 text-white" : "text-t600 hover:bg-t50")}
             >
               <Icon size={15} aria-hidden /> {label}
             </button>
@@ -318,7 +318,7 @@ function TreeRow({ e, depth, ctx }: { e: Entity; depth: number; ctx: TreeCtx }) 
   const isLeaf = e.level === "l4";
   return (
     <li>
-      <div className={cx("group flex items-center rounded-xl transition-colors hover:bg-p25", depth === 0 ? "min-h-12" : "min-h-10")} style={{ paddingLeft: 8 + depth * 28 }}>
+      <div className={cx("group flex items-center rounded-xl transition-colors hover:bg-p25", depth === 0 ? "min-h-12" : "min-h-10")} style={{ paddingLeft: `calc(4px + ${depth} * var(--tree-indent))` }}>
         {isLeaf ? (
           <span className="size-8 shrink-0" />
         ) : (
@@ -332,16 +332,21 @@ function TreeRow({ e, depth, ctx }: { e: Entity; depth: number; ctx: TreeCtx }) 
           </button>
         )}
         <Link href={hrefOf(e)} className="flex min-w-0 flex-1 items-center gap-2 self-stretch py-2 pr-3 pl-1 focus-visible:outline-2 focus-visible:outline-s500">
-          <span className="w-7 shrink-0 text-[10px] font-bold text-t400">{LEVEL_TAG[e.level]}</span>
-          <span className={cx("truncate group-hover:text-p500", depth === 0 ? "font-semibold text-t900" : isLeaf ? "text-sm text-t700" : "text-t800")}>{e.name}</span>
-          {!isLeaf && <span className="shrink-0 rounded-md bg-t50 px-2 py-0.5 text-[11px] text-t500 tabular-nums group-hover:bg-white">{n} produk</span>}
+          <span className="w-5 shrink-0 text-[10px] font-bold text-t400 sm:w-7">{LEVEL_TAG[e.level]}</span>
+          <span className={cx("min-w-0 group-hover:text-p500 max-sm:line-clamp-2 sm:truncate", depth === 0 ? "font-semibold text-t900" : isLeaf ? "text-sm text-t700" : "text-t800 max-sm:text-sm")}>{e.name}</span>
+          {!isLeaf && (
+            <span className="shrink-0 rounded-md bg-t50 px-2 py-0.5 text-[11px] text-t500 tabular-nums group-hover:bg-white">
+              {n}
+              <span className="hidden sm:inline"> produk</span>
+            </span>
+          )}
           {isLeaf && e.status !== "Disetujui" && (
             <span className={cx("shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium", e.status === "Dikembalikan" ? "bg-p50 text-p600" : e.status === "Menunggu Review" ? "bg-w50 text-w500" : "bg-t100 text-t600")}>
               {e.status} · {completeness(e).pct}%
             </span>
           )}
           {e.level === "l3" && e.parentIds.length > 1 && <span className="shrink-0 rounded-md bg-i25 px-2 py-0.5 text-[11px] text-i500">muncul di {e.parentIds.length} portofolio</span>}
-          <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-p500 opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="ml-auto hidden shrink-0 items-center gap-1 text-xs font-semibold text-p500 opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
             Buka {LEVEL_TAG[e.level]} <ArrowRight size={14} aria-hidden />
           </span>
         </Link>
@@ -377,7 +382,7 @@ function TreeView({ roots, filtered, searching }: { roots: Entity[]; filtered: S
   };
   const allIds = all.filter((e) => e.level !== "l4").map((e) => e.id);
   return (
-    <Card className="p-3">
+    <Card className="p-2 [--tree-indent:14px] sm:p-3 sm:[--tree-indent:28px]">
       <div className="flex justify-end gap-2 px-2 pb-2">
         <button onClick={() => setOpen(Object.fromEntries(allIds.map((i) => [i, true])))} className="rounded-full px-3 py-1.5 text-xs font-semibold text-t600 hover:bg-t50">
           Buka semua

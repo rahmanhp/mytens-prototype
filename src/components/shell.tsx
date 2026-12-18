@@ -18,13 +18,55 @@ function greetingWord() {
 }
 
 export function Logo({ light = true, className }: { light?: boolean; className?: string }) {
-  if (light)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src="/brand/mytens-dark.png" alt="MyTEnS" width={60} height={26} className={cx("h-[26px] w-auto max-w-none object-contain", className)} />;
+  // light = logo untuk latar gelap (sidebar, login); selain itu logo untuk latar terang (header tablet/mobile)
   return (
-    <span className={cx("text-[15px] font-black tracking-tight", light ? "text-white" : "text-t900")}>
-      My<span className={light ? "text-[#ffc94d]" : "text-p500"}>T</span>EnS
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={light ? "/brand/mytens-dark.png" : "/brand/mytens-light.png"}
+      alt="MyTEnS"
+      width={60}
+      height={26}
+      className={cx(light ? "h-[26px]" : "h-6", "w-auto max-w-none object-contain", className)}
+    />
+  );
+}
+
+function useNavItems() {
+  const { role } = useStore();
+  const items = [
+    { href: "/katalog", label: "Produk & Solusi", icon: BookOpen, match: (p: string) => /^\/(katalog|produk|bandingkan)/.test(p) },
+    { href: "/asisten", label: "Agent AI", icon: Sparkles, match: (p: string) => p.startsWith("/asisten") },
+    ...(role === "po" ? [{ href: "/cms", label: "CMS Katalog", icon: PencilRuler, match: (p: string) => p.startsWith("/cms") }] : []),
+  ];
+  return items;
+}
+
+/** Navigasi bawah untuk mobile (sidebar hanya tampil mulai tablet lebar). */
+function MobileNav() {
+  const path = usePathname();
+  const { role } = useStore();
+  const { clear: clearChat } = useChat();
+  const items = useNavItems();
+  return (
+    <nav aria-label="Menu utama (mobile)" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/10 bg-nav pb-[env(safe-area-inset-bottom)] md:hidden">
+      {items.map((it) => {
+        const active = it.match(path);
+        return (
+          <Link
+            key={it.href}
+            href={it.href}
+            onClick={() => {
+              if (it.href === "/asisten" && role === "am") clearChat();
+            }}
+            aria-current={active ? "page" : undefined}
+            className={cx("flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold", active ? "text-[#ffc94d]" : "text-white/70")}
+          >
+            <it.icon size={20} strokeWidth={1.8} aria-hidden />
+            {it.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -32,11 +74,7 @@ function Sidebar() {
   const path = usePathname();
   const { role } = useStore();
   const { clear: clearChat } = useChat();
-  const items = [
-    { href: "/katalog", label: "Produk & Solusi", icon: BookOpen, match: (p: string) => p.startsWith("/katalog") || p.startsWith("/produk") },
-    { href: "/asisten", label: "Agent AI", icon: Sparkles, match: (p: string) => p.startsWith("/asisten") },
-    ...(role === "po" ? [{ href: "/cms", label: "CMS Katalog", icon: PencilRuler, match: (p: string) => p.startsWith("/cms") }] : []),
-  ];
+  const items = useNavItems();
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[120px] flex-col bg-nav md:flex">
       <div className="grid h-16 place-items-center">
@@ -226,16 +264,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh">
       <Sidebar />
       <div className="md:pl-[120px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-t100 bg-white/95 px-6 backdrop-blur">
-          <div className="flex items-center gap-3">
-            <span className="md:hidden">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-t100 bg-white/95 px-4 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="shrink-0 md:hidden">
               <Logo light={false} />
             </span>
-            <div>
-              <p className="text-sm font-semibold text-t900">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-t900">
                 {greetingWord()}, {user.name}
               </p>
-              <p className="text-xs text-t500">{user.title}</p>
+              <p className="truncate text-xs text-t500">{user.title}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -246,9 +284,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <UserMenu />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1280px] px-6 pt-6 pb-28">{children}</main>
+        <main className="mx-auto w-full max-w-[1280px] px-4 pt-5 pb-36 sm:px-6 sm:pt-6 md:pb-28">{children}</main>
       </div>
       {!/^\/(bandingkan|asisten)/.test(path) && <CompareBar />}
+      <MobileNav />
       <ChatDrawer />
       <Toast />
     </div>

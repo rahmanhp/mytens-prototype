@@ -108,3 +108,14 @@ body {
     animation: none;
   }
 }
+
+/* Item grid boleh menyusut di bawah lebar kontennya, supaya tabel/teks panjang tidak melebarkan halaman di mobile */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+  /* teks sr-only (position: absolute) di dalam tabel yang bisa digeser tidak boleh melebarkan halaman */
+  .overflow-x-auto {
+    position: relative;
+  }
+}
