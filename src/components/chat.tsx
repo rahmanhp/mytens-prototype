@@ -1055,7 +1055,7 @@ export function ChatDrawer() {
   return (
     <>
       {!open && (
-        <div className={cx("fixed right-6 z-40 flex flex-col items-end gap-3", page.kind === "cms-edit" ? "bottom-24" : "bottom-6")}>
+        <div className={cx("fixed right-6 z-40 flex flex-col items-end gap-3", page.kind === "cms-edit" ? "bottom-36 md:bottom-24" : "bottom-24 md:bottom-6")}>
           {showNudge && (
             <div className="animate-fade-up relative w-72 rounded-2xl border border-t100 bg-white p-4 shadow-xl">
               <button aria-label="Tutup pengingat" className="absolute top-2 right-2 rounded-full p-1 text-t400 hover:bg-t50" onClick={() => setDismissed(nudgeKey)}>
@@ -1074,9 +1074,9 @@ export function ChatDrawer() {
           )}
           <button
             onClick={() => setOpen(true)}
-            className="flex h-12 items-center gap-2 rounded-full bg-t900 pr-5 pl-4 text-sm font-semibold text-white shadow-lg hover:bg-t800"
+            className="flex h-12 items-center gap-2 rounded-full bg-t900 text-sm font-semibold text-white shadow-lg hover:bg-t800 max-sm:w-12 max-sm:justify-center sm:pr-5 sm:pl-4"
           >
-            <Sparkles size={18} aria-hidden /> Tanya Agent AI
+            <Sparkles size={18} aria-hidden /> <span className="max-sm:sr-only">Tanya Agent AI</span>
           </button>
         </div>
       )}
@@ -1109,7 +1109,7 @@ export function ChatDrawer() {
             <MessageList />
           </div>
           <div className="border-t border-t100 bg-white p-3">
-            <Composer />
+            <Composer attach={role === "am"} />
             <div className="mt-2 flex items-center justify-between px-1 text-[10px] text-t400">
               <span>Simulasi prototipe · jawaban disusun dari data katalog</span>
               <button className="hover:text-p500" onClick={clear}>
