@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { L1_FRIENDLY, PILLAR_NAME } from "@/lib/catalog";
+import { L1_FRIENDLY } from "@/lib/catalog";
 import { l4Under, pathOf, useStore } from "@/lib/store";
 import type { Entity } from "@/lib/types";
 import { L1_ICON, L1_TINT, ProductBrowser } from "./am";
@@ -11,7 +11,6 @@ import { useChat } from "./chat";
 import { Card, Crumbs, cx } from "./ui";
 
 const arr = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
-const LEVEL_TXT: Record<string, string> = { l0: "L0", l1: "L1", l2: "L2", l3: "L3" };
 
 /** Halaman kategori versi Account Manager (L0–L3): bahasa pelanggan + daftar produk L4. */
 export function AmCategory({ e }: { e: Entity }) {
@@ -64,9 +63,7 @@ export function AmCategory({ e }: { e: Entity }) {
               ))}
             </div>
           )}
-          <p className="mt-3 text-[11px] text-t400">
-            Taxonomy 3.0 · {path.map((x) => `${LEVEL_TXT[x.level]} ${x.level === "l0" ? PILLAR_NAME[x.id] : x.name}`).join(" › ")}
-          </p>
+
         </div>
       </Card>
       <div role="search" className="flex items-center gap-2 rounded-2xl bg-white p-2 pl-4">

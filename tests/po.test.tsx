@@ -1,6 +1,7 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import AsistenPage from "@/app/(app)/asisten/page";
 import CmsHome from "@/app/(app)/cms/page";
 import CmsEdit from "@/app/(app)/cms/[id]/page";
 import KatalogPage from "@/app/(app)/katalog/page";
@@ -73,5 +74,16 @@ describe("Product Owner", () => {
     expect(nav.push).not.toHaveBeenCalled();
     await user.click(within(dlg).getByRole("button", { name: "Tetap di Halaman Ini" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("Agent AI: tombol kembali dan riwayat percakapan", async () => {
+    const user = userEvent.setup();
+    renderAs("po", <AsistenPage />);
+    expect(await screen.findByRole("button", { name: "Kembali" })).toBeInTheDocument();
+    const hist = screen.getByRole("navigation", { name: "Riwayat percakapan" });
+    const item = within(hist).getByRole("button", { name: /Kelengkapan B2B Astinet/ });
+    await waitFor(() => expect(item).toBeEnabled());
+    await user.click(item);
+    expect(await screen.findByText("Bantu isi Kontak PIC")).toBeInTheDocument();
   });
 });

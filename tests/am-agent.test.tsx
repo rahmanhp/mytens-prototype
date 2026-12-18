@@ -7,7 +7,7 @@ import KatalogPage from "@/app/(app)/katalog/page";
 import { nav } from "./setup";
 import { AI_WAIT, renderAs } from "./utils";
 
-const greeted = () => screen.findByText(/Ceritakan kebutuhan pelanggan kamu/, {}, AI_WAIT);
+const greeted = () => screen.findByText(/pelanggan mana yang mau dibantu hari ini/, {}, AI_WAIT);
 const pdf = () => new File(["%PDF RFP"], "RFP_Jaringan_Bank_Daerah_Nusantara_2027.pdf", { type: "application/pdf" });
 
 describe("Account Manager · Agent AI", () => {
@@ -84,5 +84,41 @@ describe("Account Manager · Agent AI", () => {
     expect(await screen.findByText("Saranku: ajukan sebagai Solusi Custom", {}, AI_WAIT)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Kirim ke Solution Architect" }));
     expect(await screen.findByText(/SA-2612-0418/, {}, AI_WAIT)).toBeInTheDocument();
+  });
+
+  it("riwayat: buka percakapan lama, kembali ke beranda Agent AI", async () => {
+    const user = userEvent.setup();
+    renderAs("am", <AsistenPage />);
+    await greeted();
+    const hist = screen.getByRole("navigation", { name: "Riwayat percakapan" });
+    expect(within(hist).getByText("Hari ini")).toBeInTheDocument();
+    await user.click(within(hist).getByRole("button", { name: /Tagihan internet PT Sinar Logistik/ }));
+    expect(await screen.findByText("Perbandingan layanan saat ini dengan usulan Telkom:")).toBeInTheDocument();
+    expect(screen.getAllByText("PT Sinar Logistik").length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Kembali" }));
+    expect(await screen.findByText(/pelanggan mana yang mau dibantu hari ini/)).toBeInTheDocument();
+  });
+
+  it("jenis dokumen menentukan respon: tagihan provider lain, lalu ubah jenis", async () => {
+    const user = userEvent.setup();
+    renderAs("am", <AsistenPage />);
+    await greeted();
+    await user.upload(screen.getByTestId("chat-file"), new File(["%PDF"], "Tagihan_Internet_PT_Sinar_Logistik_Nov2026.pdf", { type: "application/pdf" }));
+    await user.click(screen.getByRole("button", { name: "Kirim" }));
+    expect(await screen.findByText("Terdeteksi: tagihan provider lain", {}, AI_WAIT)).toBeInTheDocument();
+    expect(screen.getByText("± Rp 45,5 jt (hemat ± 16%)")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Ubah jenis/ }));
+    await user.click(await screen.findByRole("button", { name: "Baca sebagai RFP / TOR" }, AI_WAIT));
+    expect(await screen.findByText("Terdeteksi: RFP", {}, AI_WAIT)).toBeInTheDocument();
+  });
+
+  it("jenis dokumen: dokumen yang bukan kebutuhan pelanggan tidak direkomendasikan produk", async () => {
+    const user = userEvent.setup();
+    renderAs("am", <AsistenPage />);
+    await greeted();
+    await user.upload(screen.getByTestId("chat-file"), new File(["%PDF"], "Memo_internal_rapat.pdf", { type: "application/pdf" }));
+    await user.click(screen.getByRole("button", { name: "Kirim" }));
+    expect(await screen.findByText(/isinya bukan kebutuhan pelanggan/, {}, AI_WAIT)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Baca sebagai tagihan provider lain" })).toBeInTheDocument();
   });
 });

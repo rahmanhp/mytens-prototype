@@ -74,6 +74,8 @@ export interface ProductCard {
   unit: string;
   initials: string;
   color: string;
+  /** id logo mock per merek: public/brand/products/<brand>.svg */
+  brand?: string;
 }
 
 export interface HistoryItem {

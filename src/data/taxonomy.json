@@ -2572,6 +2572,7 @@
     "price": 1850000,
     "unit": "/bulan",
     "initials": "AS",
+    "brand": "astinet",
     "color": "#293780"
    }
   },
@@ -2606,6 +2607,7 @@
     "price": 375000,
     "unit": "/bulan",
     "initials": "HS",
+    "brand": "indibiz",
     "color": "#c72037"
    }
   },
@@ -2642,6 +2644,7 @@
     "price": 650000,
     "unit": "/titik/bulan",
     "initials": "WF",
+    "brand": "wifi",
     "color": "#6941c6"
    }
   },
@@ -2677,6 +2680,7 @@
     "price": 150000,
     "unit": "/lokasi/bulan",
     "initials": "WV",
+    "brand": "wifi",
     "color": "#0e7090"
    }
   },
@@ -2711,6 +2715,7 @@
     "price": 22000000,
     "unit": "/Gbps/bulan",
     "initials": "IP",
+    "brand": "transit",
     "color": "#c11574"
    }
   },
@@ -2745,6 +2750,7 @@
     "price": 1450000,
     "unit": "/bulan",
     "initials": "IS",
+    "brand": "satelit",
     "color": "#1d2b6b"
    }
   },
@@ -2779,6 +2785,7 @@
     "price": 250000,
     "unit": "/PC/bulan",
     "initials": "GO",
+    "brand": "game",
     "color": "#c11574"
    }
   },
@@ -2814,6 +2821,7 @@
     "price": 120000,
     "unit": "/outlet/bulan",
     "initials": "MU",
+    "brand": "music",
     "color": "#b54708"
    }
   },
@@ -2848,6 +2856,7 @@
     "price": 85000,
     "unit": "/TV/bulan",
     "initials": "TV",
+    "brand": "tv",
     "color": "#c72037"
    }
   },
@@ -2883,6 +2892,7 @@
     "price": 150000,
     "unit": "/m²/bulan",
     "initials": "PA",
+    "brand": "property",
     "color": "#c72037"
    }
   },
@@ -2918,6 +2928,7 @@
     "price": 4500000,
     "unit": "/rak/bulan",
     "initials": "NE",
+    "brand": "neucentrix",
     "color": "#c72037"
    }
   },
@@ -2952,6 +2963,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "NI",
+    "brand": "neucentrix",
     "color": "#c11574"
    }
   },
@@ -2987,6 +2999,7 @@
     "price": 1500000,
     "unit": "/site/bulan",
     "initials": "GE",
+    "brand": "metro",
     "color": "#1570ef"
    }
   },
@@ -3022,6 +3035,7 @@
     "price": 2250000,
     "unit": "/site/bulan",
     "initials": "GV",
+    "brand": "vpn",
     "color": "#6941c6"
    }
   },
@@ -3056,6 +3070,7 @@
     "price": 7900000,
     "unit": "/link/bulan",
     "initials": "CM",
+    "brand": "data",
     "color": "#b54708"
    }
   },
@@ -3090,6 +3105,7 @@
     "price": 3500000,
     "unit": "/link/bulan",
     "initials": "ME",
+    "brand": "metro",
     "color": "#155eef"
    }
   },
@@ -3124,6 +3140,7 @@
     "price": 7900000,
     "unit": "/link/bulan",
     "initials": "MN",
+    "brand": "data",
     "color": "#027a48"
    }
   },
@@ -3158,6 +3175,7 @@
     "price": 11500000,
     "unit": "/link/bulan",
     "initials": "DM",
+    "brand": "data",
     "color": "#0f6b5e"
    }
   },
@@ -3194,6 +3212,7 @@
     "price": 2750000,
     "unit": "/site/bulan",
     "initials": "SD",
+    "brand": "sdwan",
     "color": "#0f6b5e"
    }
   },
@@ -3229,6 +3248,7 @@
     "price": 1900000,
     "unit": "/site/bulan",
     "initials": "SL",
+    "brand": "data",
     "color": "#c72037"
    }
   },
@@ -3264,6 +3284,7 @@
     "price": 3800000,
     "unit": "/link/bulan",
     "initials": "TU",
+    "brand": "tv",
     "color": "#475467"
    }
   },
@@ -3298,6 +3319,7 @@
     "price": 5000000,
     "unit": "/link/bulan",
     "initials": "TR",
+    "brand": "satelit",
     "color": "#c72037"
    }
   },
@@ -3333,6 +3355,7 @@
     "price": 1200000,
     "unit": "/site/bulan",
     "initials": "VP",
+    "brand": "vpn",
     "color": "#2d314a"
    }
   },
@@ -3368,6 +3391,7 @@
     "price": 1900000,
     "unit": "/site/bulan",
     "initials": "VI",
+    "brand": "vpn",
     "color": "#6941c6"
    }
   },
@@ -3403,6 +3427,7 @@
     "price": 1500000,
     "unit": "/site/bulan",
     "initials": "VL",
+    "brand": "vpn",
     "color": "#293780"
    }
   },
@@ -3438,6 +3463,7 @@
     "price": 2600000,
     "unit": "/link/bulan",
     "initials": "VS",
+    "brand": "satelit",
     "color": "#0e7090"
    }
   },
@@ -3473,6 +3499,7 @@
     "price": 2600000,
     "unit": "/link/bulan",
     "initials": "VS",
+    "brand": "satelit",
     "color": "#c11574"
    }
   },
@@ -3507,6 +3534,7 @@
     "price": 3000000,
     "unit": "/bulan",
     "initials": "CC",
+    "brand": "voice",
     "color": "#6941c6"
    }
   },
@@ -3542,6 +3570,7 @@
     "price": 325000,
     "unit": "/kanal/bulan",
     "initials": "IN",
+    "brand": "voice",
     "color": "#0f6b5e"
    }
   },
@@ -3577,6 +3606,7 @@
     "price": 300000,
     "unit": "/kanal/bulan",
     "initials": "IS",
+    "brand": "voice",
     "color": "#0f6b5e"
    }
   },
@@ -3612,6 +3642,7 @@
     "price": 375000,
     "unit": "/kanal/bulan",
     "initials": "CT",
+    "brand": "voice",
     "color": "#027a48"
    }
   },
@@ -3647,6 +3678,7 @@
     "price": 200000,
     "unit": "/kanal/bulan",
     "initials": "IN",
+    "brand": "transit",
     "color": "#027a48"
    }
   },
@@ -3681,6 +3713,7 @@
     "price": 250000,
     "unit": "/kanal/bulan",
     "initials": "EP",
+    "brand": "voice",
     "color": "#1d2b6b"
    }
   },
@@ -3715,6 +3748,7 @@
     "price": 150000,
     "unit": "/kanal/bulan",
     "initials": "ST",
+    "brand": "voice",
     "color": "#b54708"
    }
   },
@@ -3749,6 +3783,7 @@
     "price": 225000,
     "unit": "/kanal/bulan",
     "initials": "VP",
+    "brand": "voice",
     "color": "#6941c6"
    }
   },
@@ -3784,6 +3819,7 @@
     "price": 4950000,
     "unit": "/bulan",
     "initials": "MD",
+    "brand": "dev",
     "color": "#c11574"
    }
   },
@@ -3819,6 +3855,7 @@
     "price": 7650000,
     "unit": "/proyek",
     "initials": "PC",
+    "brand": "dev",
     "color": "#1d2b6b"
    }
   },
@@ -3854,6 +3891,7 @@
     "price": 8100000,
     "unit": "/proyek",
     "initials": "IB",
+    "brand": "bpo",
     "color": "#b54708"
    }
   },
@@ -3889,6 +3927,7 @@
     "price": 6300000,
     "unit": "/proyek",
     "initials": "SI",
+    "brand": "bpo",
     "color": "#b54708"
    }
   },
@@ -3924,6 +3963,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "CD",
+    "brand": "neucloud",
     "color": "#b54708"
    }
   },
@@ -3959,6 +3999,7 @@
     "price": 6550000,
     "unit": "/rak/bulan",
     "initials": "SC",
+    "brand": "neucentrix",
     "color": "#1d2b6b"
    }
   },
@@ -3993,6 +4034,7 @@
     "price": 425000,
     "unit": "/VM/bulan",
     "initials": "IA",
+    "brand": "neucloud",
     "color": "#1570ef"
    }
   },
@@ -4028,6 +4070,7 @@
     "price": 750000,
     "unit": "/VM/bulan",
     "initials": "DI",
+    "brand": "neucloud",
     "color": "#0e7090"
    }
   },
@@ -4062,6 +4105,7 @@
     "price": 45000,
     "unit": "/perangkat/bulan",
     "initials": "AV",
+    "brand": "secure",
     "color": "#027a48"
    }
   },
@@ -4097,6 +4141,7 @@
     "price": 3700000,
     "unit": "/proyek",
     "initials": "DP",
+    "brand": "bpo",
     "color": "#c11574"
    }
   },
@@ -4132,6 +4177,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "SW",
+    "brand": "dev",
     "color": "#0f6b5e"
    }
   },
@@ -4167,6 +4213,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "GS",
+    "brand": "dev",
     "color": "#1d2b6b"
    }
   },
@@ -4202,6 +4249,7 @@
     "price": 7200000,
     "unit": "/bulan",
     "initials": "MA",
+    "brand": "dev",
     "color": "#1d2b6b"
    }
   },
@@ -4237,6 +4285,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "SS",
+    "brand": "dev",
     "color": "#293780"
    }
   },
@@ -4272,6 +4321,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "SL",
+    "brand": "dev",
     "color": "#293780"
    }
   },
@@ -4307,6 +4357,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "SM",
+    "brand": "dev",
     "color": "#0e7090"
    }
   },
@@ -4342,6 +4393,7 @@
     "price": 1950000,
     "unit": "/bulan",
     "initials": "IK",
+    "brand": "tv",
     "color": "#c11574"
    }
   },
@@ -4377,6 +4429,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "EA",
+    "brand": "digital",
     "color": "#c11574"
    }
   },
@@ -4412,6 +4465,7 @@
     "price": 0,
     "unit": "komisi transaksi",
     "initials": "PA",
+    "brand": "padi",
     "color": "#293780"
    }
   },
@@ -4447,6 +4501,7 @@
     "price": 1900000,
     "unit": "/proyek",
     "initials": "EE",
+    "brand": "digital",
     "color": "#0f6b5e"
    }
   },
@@ -4482,6 +4537,7 @@
     "price": 3100000,
     "unit": "/bulan",
     "initials": "FP",
+    "brand": "dev",
     "color": "#1d2b6b"
    }
   },
@@ -4517,6 +4573,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "EL",
+    "brand": "digital",
     "color": "#0f6b5e"
    }
   },
@@ -4552,6 +4609,7 @@
     "price": 5400000,
     "unit": "/bulan",
     "initials": "NH",
+    "brand": "dev",
     "color": "#c72037"
    }
   },
@@ -4587,6 +4645,7 @@
     "price": 7200000,
     "unit": "/bulan",
     "initials": "SH",
+    "brand": "dev",
     "color": "#1d2b6b"
    }
   },
@@ -4621,6 +4680,7 @@
     "price": 4500000,
     "unit": "/bulan",
     "initials": "IM",
+    "brand": "dev",
     "color": "#c11574"
    }
   },
@@ -4656,6 +4716,7 @@
     "price": 6750000,
     "unit": "/bulan",
     "initials": "MP",
+    "brand": "dev",
     "color": "#027a48"
    }
   },
@@ -4690,6 +4751,7 @@
     "price": 8000000,
     "unit": "/bulan",
     "initials": "SI",
+    "brand": "dev",
     "color": "#475467"
    }
   },
@@ -4725,6 +4787,7 @@
     "price": 7650000,
     "unit": "/proyek",
     "initials": "NS",
+    "brand": "dev",
     "color": "#1570ef"
    }
   },
@@ -4760,6 +4823,7 @@
     "price": 4950000,
     "unit": "/proyek",
     "initials": "SI",
+    "brand": "bpo",
     "color": "#6941c6"
    }
   },
@@ -4794,6 +4858,7 @@
     "price": 25000,
     "unit": "/perangkat/bulan",
     "initials": "AE",
+    "brand": "antares",
     "color": "#c11574"
    }
   },
@@ -4829,6 +4894,7 @@
     "price": 350,
     "unit": "/SMS",
     "initials": "SA",
+    "brand": "sms",
     "color": "#1570ef"
    }
   },
@@ -4863,6 +4929,7 @@
     "price": 12500000,
     "unit": "/proyek",
     "initials": "BB",
+    "brand": "bigbox",
     "color": "#1d2b6b"
    }
   },
@@ -4897,6 +4964,7 @@
     "price": 7900000,
     "unit": "/link/bulan",
     "initials": "MC",
+    "brand": "transit",
     "color": "#c11574"
    }
   },
@@ -4931,6 +4999,7 @@
     "price": 10000000,
     "unit": "/link/bulan",
     "initials": "PS",
+    "brand": "transit",
     "color": "#c11574"
    }
   },
@@ -4965,6 +5034,7 @@
     "price": 5400000,
     "unit": "/bulan",
     "initials": "DS",
+    "brand": "neucloud",
     "color": "#1d2b6b"
    }
   },
@@ -4999,6 +5069,7 @@
     "price": 570000,
     "unit": "/VM/bulan",
     "initials": "WC",
+    "brand": "neucloud",
     "color": "#6941c6"
    }
   },
@@ -5033,6 +5104,7 @@
     "price": 3700000,
     "unit": "/bulan",
     "initials": "WA",
+    "brand": "secure",
     "color": "#6941c6"
    }
   },
@@ -5067,6 +5139,7 @@
     "price": 6550000,
     "unit": "/rak/bulan",
     "initials": "WC",
+    "brand": "neucentrix",
     "color": "#c11574"
    }
   },
@@ -5101,6 +5174,7 @@
     "price": 5550000,
     "unit": "/rak/bulan",
     "initials": "WN",
+    "brand": "neucentrix",
     "color": "#293780"
    }
   },
@@ -5135,6 +5209,7 @@
     "price": 1050000,
     "unit": "/bulan",
     "initials": "WA",
+    "brand": "astinet",
     "color": "#475467"
    }
   },
@@ -5169,6 +5244,7 @@
     "price": 1950000,
     "unit": "/bulan",
     "initials": "WG",
+    "brand": "game",
     "color": "#1d2b6b"
    }
   },
@@ -5203,6 +5279,7 @@
     "price": 2350000,
     "unit": "/site/bulan",
     "initials": "LL",
+    "brand": "metro",
     "color": "#c72037"
    }
   },
@@ -5237,6 +5314,7 @@
     "price": 3800000,
     "unit": "/link/bulan",
     "initials": "WG",
+    "brand": "satelit",
     "color": "#c11574"
    }
   },
@@ -5271,6 +5349,7 @@
     "price": 1400000,
     "unit": "/bulan",
     "initials": "II",
+    "brand": "transit",
     "color": "#1d2b6b"
    }
   },
@@ -5305,6 +5384,7 @@
     "price": 1300000,
     "unit": "/bulan",
     "initials": "WI",
+    "brand": "transit",
     "color": "#1570ef"
    }
   },
@@ -5339,6 +5419,7 @@
     "price": 630000,
     "unit": "/VM/bulan",
     "initials": "WI",
+    "brand": "neucloud",
     "color": "#027a48"
    }
   },
@@ -5373,6 +5454,7 @@
     "price": 350000,
     "unit": "/kanal/bulan",
     "initials": "WC",
+    "brand": "voice",
     "color": "#0f6b5e"
    }
   },
@@ -5407,6 +5489,7 @@
     "price": 200000,
     "unit": "/kanal/bulan",
     "initials": "WI",
+    "brand": "voice",
     "color": "#475467"
    }
   },
@@ -5441,6 +5524,7 @@
     "price": 250000,
     "unit": "/kanal/bulan",
     "initials": "WC",
+    "brand": "voice",
     "color": "#027a48"
    }
   },
@@ -5475,6 +5559,7 @@
     "price": 275000,
     "unit": "/kanal/bulan",
     "initials": "WI",
+    "brand": "transit",
     "color": "#293780"
    }
   },
@@ -5509,6 +5594,7 @@
     "price": 7200000,
     "unit": "/bulan",
     "initials": "WS",
+    "brand": "antares",
     "color": "#0e7090"
    }
   },
@@ -5543,6 +5629,7 @@
     "price": 175000,
     "unit": "/kanal/bulan",
     "initials": "WS",
+    "brand": "sms",
     "color": "#c11574"
    }
   },
@@ -5577,6 +5664,7 @@
     "price": 325000,
     "unit": "/kanal/bulan",
     "initials": "WS",
+    "brand": "sms",
     "color": "#0e7090"
    }
   },
@@ -5611,6 +5699,7 @@
     "price": 1650000,
     "unit": "/bulan",
     "initials": "WS",
+    "brand": "sms",
     "color": "#c72037"
    }
   },
@@ -5645,6 +5734,7 @@
     "price": 2000000,
     "unit": "/site/bulan",
     "initials": "ME",
+    "brand": "metro",
     "color": "#027a48"
    }
   },
@@ -5679,6 +5769,7 @@
     "price": 2000000,
     "unit": "/site/bulan",
     "initials": "WM",
+    "brand": "metro",
     "color": "#0e7090"
    }
   },
@@ -5713,6 +5804,7 @@
     "price": 2000000,
     "unit": "/site/bulan",
     "initials": "WM",
+    "brand": "sdwan",
     "color": "#b54708"
    }
   },
@@ -5747,6 +5839,7 @@
     "price": 2350000,
     "unit": "/site/bulan",
     "initials": "WA",
+    "brand": "metro",
     "color": "#1570ef"
    }
   },
@@ -5781,6 +5874,7 @@
     "price": 1500000,
     "unit": "/site/bulan",
     "initials": "WS",
+    "brand": "metro",
     "color": "#c11574"
    }
   },
@@ -5815,6 +5909,7 @@
     "price": 25500000,
     "unit": "/site/bulan",
     "initials": "PS",
+    "brand": "tower",
     "color": "#0e7090"
    }
   },
@@ -5849,6 +5944,7 @@
     "price": 2200000,
     "unit": "/link/bulan",
     "initials": "WT",
+    "brand": "satelit",
     "color": "#0e7090"
    }
   },
@@ -5883,6 +5979,7 @@
     "price": 1050000,
     "unit": "/bulan",
     "initials": "WV",
+    "brand": "voice",
     "color": "#1d2b6b"
    }
   },
@@ -5917,6 +6014,7 @@
     "price": 2100000,
     "unit": "/site/bulan",
     "initials": "WV",
+    "brand": "vpn",
     "color": "#027a48"
    }
   },
@@ -5951,6 +6049,7 @@
     "price": 4200000,
     "unit": "/link/bulan",
     "initials": "WV",
+    "brand": "satelit",
     "color": "#1570ef"
    }
   },
@@ -5985,6 +6084,7 @@
     "price": 350000,
     "unit": "/kanal/bulan",
     "initials": "WS",
+    "brand": "voice",
     "color": "#c72037"
    }
   },
@@ -6019,6 +6119,7 @@
     "price": 275000,
     "unit": "/kanal/bulan",
     "initials": "WV",
+    "brand": "voice",
     "color": "#0f6b5e"
    }
   },
@@ -6053,6 +6154,7 @@
     "price": 1050000,
     "unit": "/bulan",
     "initials": "WW",
+    "brand": "wifi",
     "color": "#b54708"
    }
   },
@@ -6087,6 +6189,7 @@
     "price": 19500000,
     "unit": "/proyek",
     "initials": "AD",
+    "brand": "data",
     "color": "#1570ef"
    }
   },
@@ -6121,6 +6224,7 @@
     "price": 4600000,
     "unit": "/link/bulan",
     "initials": "MS",
+    "brand": "satelit",
     "color": "#475467"
    }
   },
@@ -6155,6 +6259,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "SN",
+    "brand": "satelit",
     "color": "#027a48"
    }
   },
@@ -6189,6 +6294,7 @@
     "price": 2600000,
     "unit": "/link/bulan",
     "initials": "TU",
+    "brand": "tv",
     "color": "#0f6b5e"
    }
   },
@@ -6223,6 +6329,7 @@
     "price": 2200000,
     "unit": "/link/bulan",
     "initials": "TS",
+    "brand": "satelit",
     "color": "#475467"
    }
   },
@@ -6257,6 +6364,7 @@
     "price": 2600000,
     "unit": "/link/bulan",
     "initials": "BG",
+    "brand": "satelit",
     "color": "#c11574"
    }
   },
@@ -6291,6 +6399,7 @@
     "price": 4200000,
     "unit": "/link/bulan",
     "initials": "IM",
+    "brand": "satelit",
     "color": "#1d2b6b"
    }
   },
@@ -6325,6 +6434,7 @@
     "price": 1450000,
     "unit": "/bulan",
     "initials": "IS",
+    "brand": "satelit",
     "color": "#1d2b6b"
    }
   },
@@ -6359,6 +6469,7 @@
     "price": 2200000,
     "unit": "/link/bulan",
     "initials": "TV",
+    "brand": "satelit",
     "color": "#b54708"
    }
   },
@@ -6393,6 +6504,7 @@
     "price": 3400000,
     "unit": "/link/bulan",
     "initials": "TV",
+    "brand": "satelit",
     "color": "#6941c6"
    }
   },
@@ -6427,6 +6539,7 @@
     "price": 5000000,
     "unit": "/link/bulan",
     "initials": "VI",
+    "brand": "satelit",
     "color": "#475467"
    }
   },
@@ -6461,6 +6574,7 @@
     "price": 5000000,
     "unit": "/link/bulan",
     "initials": "TG",
+    "brand": "satelit",
     "color": "#0e7090"
    }
   },
@@ -6495,6 +6609,7 @@
     "price": 3800000,
     "unit": "/link/bulan",
     "initials": "LC",
+    "brand": "metro",
     "color": "#475467"
    }
   },
@@ -6529,6 +6644,7 @@
     "price": 7900000,
     "unit": "/link/bulan",
     "initials": "IB",
+    "brand": "transit",
     "color": "#c11574"
    }
   },
@@ -6563,6 +6679,7 @@
     "price": 9300000,
     "unit": "/link/bulan",
     "initials": "IV",
+    "brand": "transit",
     "color": "#1570ef"
    }
   },
@@ -6597,6 +6714,7 @@
     "price": 12000000,
     "unit": "/link/bulan",
     "initials": "AM",
+    "brand": "transit",
     "color": "#b54708"
    }
   },
@@ -6631,6 +6749,7 @@
     "price": 7200000,
     "unit": "/link/bulan",
     "initials": "AP",
+    "brand": "transit",
     "color": "#1d2b6b"
    }
   },
@@ -6665,6 +6784,7 @@
     "price": 12000000,
     "unit": "/link/bulan",
     "initials": "WF",
+    "brand": "transit",
     "color": "#1d2b6b"
    }
   },
@@ -6699,6 +6819,7 @@
     "price": 10000000,
     "unit": "/link/bulan",
     "initials": "CI",
+    "brand": "transit",
     "color": "#c72037"
    }
   },
@@ -6733,6 +6854,7 @@
     "price": 11500000,
     "unit": "/link/bulan",
     "initials": "TI",
+    "brand": "transit",
     "color": "#475467"
    }
   },
@@ -6767,6 +6889,7 @@
     "price": 10500000,
     "unit": "/link/bulan",
     "initials": "TI",
+    "brand": "transit",
     "color": "#c72037"
    }
   },
@@ -6801,6 +6924,7 @@
     "price": 12000000,
     "unit": "/link/bulan",
     "initials": "TI",
+    "brand": "tower",
     "color": "#c72037"
    }
   },
@@ -6835,6 +6959,7 @@
     "price": 8600000,
     "unit": "/link/bulan",
     "initials": "IM",
+    "brand": "transit",
     "color": "#b54708"
    }
   },
@@ -6869,6 +6994,7 @@
     "price": 10000000,
     "unit": "/link/bulan",
     "initials": "WI",
+    "brand": "transit",
     "color": "#6941c6"
    }
   },
@@ -6903,6 +7029,7 @@
     "price": 12000000,
     "unit": "/link/bulan",
     "initials": "WM",
+    "brand": "transit",
     "color": "#475467"
    }
   },
@@ -6937,6 +7064,7 @@
     "price": 7900000,
     "unit": "/link/bulan",
     "initials": "TF",
+    "brand": "transit",
     "color": "#b54708"
    }
   },
@@ -6971,6 +7099,7 @@
     "price": 22500000,
     "unit": "/site/bulan",
     "initials": "PS",
+    "brand": "tower",
     "color": "#c11574"
    }
   },
@@ -7005,6 +7134,7 @@
     "price": 21000000,
     "unit": "/site/bulan",
     "initials": "TS",
+    "brand": "tower",
     "color": "#c11574"
    }
   },
@@ -7039,6 +7169,7 @@
     "price": 21000000,
     "unit": "/site/bulan",
     "initials": "BH",
+    "brand": "tower",
     "color": "#475467"
    }
   },
@@ -7073,6 +7204,7 @@
     "price": 19500000,
     "unit": "/site/bulan",
     "initials": "IS",
+    "brand": "tower",
     "color": "#0f6b5e"
    }
   },
@@ -7107,6 +7239,7 @@
     "price": 15000000,
     "unit": "/site/bulan",
     "initials": "RS",
+    "brand": "tower",
     "color": "#1d2b6b"
    }
   },
@@ -7141,6 +7274,7 @@
     "price": 18500000,
     "unit": "/site/bulan",
     "initials": "TR",
+    "brand": "tower",
     "color": "#293780"
    }
   },
@@ -7175,6 +7309,7 @@
     "price": 4800000,
     "unit": "/rak/bulan",
     "initials": "ND",
+    "brand": "neucentrix",
     "color": "#0f6b5e"
    }
   },
@@ -7209,6 +7344,7 @@
     "price": 4800000,
     "unit": "/rak/bulan",
     "initials": "ND",
+    "brand": "transit",
     "color": "#1570ef"
    }
   },
@@ -7243,6 +7379,7 @@
     "price": 6550000,
     "unit": "/rak/bulan",
     "initials": "ND",
+    "brand": "voice",
     "color": "#293780"
    }
   },
@@ -7277,6 +7414,7 @@
     "price": 5400000,
     "unit": "/proyek",
     "initials": "TS",
+    "brand": "dev",
     "color": "#6941c6"
    }
   },
@@ -7311,6 +7449,7 @@
     "price": 570000,
     "unit": "/VM/bulan",
     "initials": "TC",
+    "brand": "secure",
     "color": "#c72037"
    }
   },
@@ -7346,6 +7485,7 @@
     "price": 2800000,
     "unit": "/bulan",
     "initials": "MA",
+    "brand": "secure",
     "color": "#6941c6"
    }
   },
@@ -7381,6 +7521,7 @@
     "price": 2500000,
     "unit": "/bulan",
     "initials": "MN",
+    "brand": "secure",
     "color": "#c11574"
    }
   },
@@ -7415,6 +7556,7 @@
     "price": 6300000,
     "unit": "/rak/bulan",
     "initials": "TC",
+    "brand": "neucentrix",
     "color": "#293780"
    }
   },
@@ -7450,6 +7592,7 @@
     "price": 5800000,
     "unit": "/rak/bulan",
     "initials": "TD",
+    "brand": "secure",
     "color": "#027a48"
    }
   },
@@ -7485,6 +7628,7 @@
     "price": 6550000,
     "unit": "/rak/bulan",
     "initials": "TD",
+    "brand": "voice",
     "color": "#0f6b5e"
    }
   },
@@ -7519,6 +7663,7 @@
     "price": 2500000,
     "unit": "/proyek",
     "initials": "EC",
+    "brand": "padi",
     "color": "#1d2b6b"
    }
   },
@@ -7553,6 +7698,7 @@
     "price": 4950000,
     "unit": "/bulan",
     "initials": "TM",
+    "brand": "secure",
     "color": "#c72037"
    }
   },
@@ -7588,6 +7734,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "TI",
+    "brand": "bpo",
     "color": "#c11574"
    }
   },
@@ -7623,6 +7770,7 @@
     "price": 690000,
     "unit": "/VM/bulan",
     "initials": "TC",
+    "brand": "neucloud",
     "color": "#c72037"
    }
   },
@@ -7657,6 +7805,7 @@
     "price": 570000,
     "unit": "/VM/bulan",
     "initials": "TI",
+    "brand": "neucloud",
     "color": "#1d2b6b"
    }
   },
@@ -7692,6 +7841,7 @@
     "price": 1050000,
     "unit": "/bulan",
     "initials": "SA",
+    "brand": "sms",
     "color": "#0f6b5e"
    }
   },
@@ -7726,6 +7876,7 @@
     "price": 2100000,
     "unit": "/bulan",
     "initials": "WB",
+    "brand": "sms",
     "color": "#475467"
    }
   },
@@ -7761,6 +7912,7 @@
     "price": 1300000,
     "unit": "/bulan",
     "initials": "TA",
+    "brand": "astinet",
     "color": "#c11574"
    }
   },
@@ -7795,6 +7947,7 @@
     "price": 2000000,
     "unit": "/site/bulan",
     "initials": "IE",
+    "brand": "metro",
     "color": "#c11574"
    }
   },
@@ -7829,6 +7982,7 @@
     "price": 840000,
     "unit": "/bulan",
     "initials": "TI",
+    "brand": "transit",
     "color": "#1570ef"
    }
   },
@@ -7864,6 +8018,7 @@
     "price": 840000,
     "unit": "/bulan",
     "initials": "MH",
+    "brand": "transit",
     "color": "#475467"
    }
   },
@@ -7898,6 +8053,7 @@
     "price": 1400000,
     "unit": "/bulan",
     "initials": "MM",
+    "brand": "transit",
     "color": "#293780"
    }
   },
@@ -7933,6 +8089,7 @@
     "price": 1100000,
     "unit": "/bulan",
     "initials": "MD",
+    "brand": "data",
     "color": "#b54708"
    }
   },
@@ -7967,6 +8124,7 @@
     "price": 2350000,
     "unit": "/site/bulan",
     "initials": "TM",
+    "brand": "sdwan",
     "color": "#027a48"
    }
   },
@@ -8001,6 +8159,7 @@
     "price": 1900000,
     "unit": "/site/bulan",
     "initials": "TV",
+    "brand": "vpn",
     "color": "#0f6b5e"
    }
   },
@@ -8036,6 +8195,7 @@
     "price": 2250000,
     "unit": "/site/bulan",
     "initials": "IP",
+    "brand": "metro",
     "color": "#0f6b5e"
    }
   },
@@ -8071,6 +8231,7 @@
     "price": 10500000,
     "unit": "/link/bulan",
     "initials": "BS",
+    "brand": "transit",
     "color": "#6941c6"
    }
   },
@@ -8105,6 +8266,7 @@
     "price": 7200000,
     "unit": "/link/bulan",
     "initials": "CL",
+    "brand": "transit",
     "color": "#1570ef"
    }
   },
@@ -8139,6 +8301,7 @@
     "price": 10000000,
     "unit": "/link/bulan",
     "initials": "DF",
+    "brand": "transit",
     "color": "#293780"
    }
   },
@@ -8174,6 +8337,7 @@
     "price": 250000,
     "unit": "/kanal/bulan",
     "initials": "TF",
+    "brand": "voice",
     "color": "#c11574"
    }
   },
@@ -8208,6 +8372,7 @@
     "price": 325000,
     "unit": "/kanal/bulan",
     "initials": "TM",
+    "brand": "voice",
     "color": "#c11574"
    }
   },
@@ -8243,6 +8408,7 @@
     "price": 200000,
     "unit": "/kanal/bulan",
     "initials": "MS",
+    "brand": "sms",
     "color": "#027a48"
    }
   },
@@ -8277,6 +8443,7 @@
     "price": 175000,
     "unit": "/kanal/bulan",
     "initials": "TS",
+    "brand": "sms",
     "color": "#293780"
    }
   },
@@ -8311,6 +8478,7 @@
     "price": 300000,
     "unit": "/kanal/bulan",
     "initials": "TS",
+    "brand": "sms",
     "color": "#c72037"
    }
   },
@@ -8346,6 +8514,7 @@
     "price": 2100000,
     "unit": "/bulan",
     "initials": "MV",
+    "brand": "voice",
     "color": "#293780"
    }
   },
@@ -8380,6 +8549,7 @@
     "price": 375000,
     "unit": "/kanal/bulan",
     "initials": "MV",
+    "brand": "voice",
     "color": "#0f6b5e"
    }
   },
@@ -8414,6 +8584,7 @@
     "price": 840000,
     "unit": "/bulan",
     "initials": "TW",
+    "brand": "wifi",
     "color": "#293780"
    }
   },
@@ -8448,6 +8619,7 @@
     "price": 1950000,
     "unit": "/bulan",
     "initials": "TI",
+    "brand": "sms",
     "color": "#1570ef"
    }
   },
@@ -8482,6 +8654,7 @@
     "price": 1950000,
     "unit": "/bulan",
     "initials": "TS",
+    "brand": "sms",
     "color": "#293780"
    }
   },
@@ -8516,6 +8689,7 @@
     "price": 1050000,
     "unit": "/bulan",
     "initials": "BG",
+    "brand": "game",
     "color": "#b54708"
    }
   },
@@ -8551,6 +8725,7 @@
     "price": 1350000,
     "unit": "/bulan",
     "initials": "BM",
+    "brand": "music",
     "color": "#c11574"
    }
   },
@@ -8585,6 +8760,7 @@
     "price": 1500000,
     "unit": "/bulan",
     "initials": "BV",
+    "brand": "voice",
     "color": "#1570ef"
    }
   },
@@ -8620,6 +8796,7 @@
     "price": 900000,
     "unit": "/bulan",
     "initials": "TI",
+    "brand": "tv",
     "color": "#027a48"
    }
   },
@@ -8654,6 +8831,7 @@
     "price": 6050000,
     "unit": "/rak/bulan",
     "initials": "TC",
+    "brand": "neucentrix",
     "color": "#c11574"
    }
   },
@@ -8688,6 +8866,7 @@
     "price": 2500000,
     "unit": "/bulan",
     "initials": "TD",
+    "brand": "digital",
     "color": "#475467"
    }
   },
@@ -8723,6 +8902,7 @@
     "price": 1900000,
     "unit": "/proyek",
     "initials": "TE",
+    "brand": "digital",
     "color": "#1570ef"
    }
   },
@@ -8757,6 +8937,7 @@
     "price": 2900000,
     "unit": "/bulan",
     "initials": "TH",
+    "brand": "dev",
     "color": "#1d2b6b"
    }
   },
@@ -8792,6 +8973,7 @@
     "price": 4950000,
     "unit": "/bulan",
     "initials": "TM",
+    "brand": "dev",
     "color": "#0e7090"
    }
   },
@@ -8826,6 +9008,7 @@
     "price": 5400000,
     "unit": "/bulan",
     "initials": "TS",
+    "brand": "antares",
     "color": "#c11574"
    }
   },
@@ -8861,6 +9044,7 @@
     "price": 1750000,
     "unit": "/site/bulan",
     "initials": "TS",
+    "brand": "metro",
     "color": "#b54708"
    }
   },
@@ -8896,6 +9080,7 @@
     "price": 195000,
     "unit": "/m²/bulan",
     "initials": "TP",
+    "brand": "property",
     "color": "#027a48"
    }
   },
@@ -8931,6 +9116,7 @@
     "price": 225000,
     "unit": "/kanal/bulan",
     "initials": "PC",
+    "brand": "voice",
     "color": "#0f6b5e"
    }
   },
@@ -8965,6 +9151,7 @@
     "price": 200000,
     "unit": "/kanal/bulan",
     "initials": "TM",
+    "brand": "voice",
     "color": "#c72037"
    }
   },
@@ -9000,6 +9187,7 @@
     "price": 175000,
     "unit": "/kanal/bulan",
     "initials": "TS",
+    "brand": "sms",
     "color": "#475467"
    }
   },
@@ -9035,6 +9223,7 @@
     "price": 1300000,
     "unit": "/bulan",
     "initials": "TH",
+    "brand": "indibiz",
     "color": "#293780"
    }
   },
@@ -9069,6 +9258,7 @@
     "price": 1300000,
     "unit": "/bulan",
     "initials": "TM",
+    "brand": "astinet",
     "color": "#027a48"
    }
   },
@@ -9103,6 +9293,7 @@
     "price": 5400000,
     "unit": "/bulan",
     "initials": "DT",
+    "brand": "dev",
     "color": "#b54708"
    }
   },
@@ -9137,6 +9328,7 @@
     "price": 7650000,
     "unit": "/bulan",
     "initials": "EM",
+    "brand": "data",
     "color": "#027a48"
    }
   },
@@ -9171,6 +9363,7 @@
     "price": 6750000,
     "unit": "/bulan",
     "initials": "SC",
+    "brand": "dev",
     "color": "#c11574"
    }
   },
@@ -9205,6 +9398,7 @@
     "price": 150000,
     "unit": "/m²/bulan",
     "initials": "HO",
+    "brand": "property",
     "color": "#0e7090"
    }
   },
@@ -9239,6 +9433,7 @@
     "price": 270000,
     "unit": "/m²/bulan",
     "initials": "PP",
+    "brand": "property",
     "color": "#c72037"
    }
   },
@@ -9273,6 +9468,7 @@
     "price": 165000,
     "unit": "/m²/bulan",
     "initials": "RE",
+    "brand": "property",
     "color": "#c11574"
    }
   },
@@ -9308,6 +9504,7 @@
     "price": 225000,
     "unit": "/m²/bulan",
     "initials": "FM",
+    "brand": "property",
     "color": "#c72037"
    }
   },
@@ -9343,6 +9540,7 @@
     "price": 195000,
     "unit": "/m²/bulan",
     "initials": "PC",
+    "brand": "property",
     "color": "#b54708"
    }
   },
@@ -9377,6 +9575,7 @@
     "price": 2100000,
     "unit": "/bulan",
     "initials": "PA",
+    "brand": "tv",
     "color": "#1d2b6b"
    }
   },
@@ -9411,6 +9610,7 @@
     "price": 1900000,
     "unit": "/proyek",
     "initials": "CA",
+    "brand": "padi",
     "color": "#c72037"
    }
   },
@@ -9446,6 +9646,7 @@
     "price": 2900000,
     "unit": "/proyek",
     "initials": "CM",
+    "brand": "digital",
     "color": "#6941c6"
    }
   },
@@ -9480,6 +9681,7 @@
     "price": 2500000,
     "unit": "/proyek",
     "initials": "CR",
+    "brand": "digital",
     "color": "#0f6b5e"
    }
   },
@@ -9515,6 +9717,7 @@
     "price": 1900000,
     "unit": "/proyek",
     "initials": "MO",
+    "brand": "fintech",
     "color": "#6941c6"
    }
   },
@@ -9550,6 +9753,7 @@
     "price": 1900000,
     "unit": "/proyek",
     "initials": "OP",
+    "brand": "fintech",
     "color": "#475467"
    }
   },
@@ -9584,6 +9788,7 @@
     "price": 1500000,
     "unit": "/bulan",
     "initials": "VO",
+    "brand": "digital",
     "color": "#475467"
    }
   },
@@ -9619,6 +9824,7 @@
     "price": 1700000,
     "unit": "/bulan",
     "initials": "HC",
+    "brand": "fintech",
     "color": "#b54708"
    }
   },
@@ -9653,6 +9859,7 @@
     "price": 1700000,
     "unit": "/bulan",
     "initials": "BL",
+    "brand": "fintech",
     "color": "#293780"
    }
   },
@@ -9687,6 +9894,7 @@
     "price": 2700000,
     "unit": "/bulan",
     "initials": "XO",
+    "brand": "digital",
     "color": "#0f6b5e"
    }
   },
@@ -9721,6 +9929,7 @@
     "price": 1050000,
     "unit": "/bulan",
     "initials": "AC",
+    "brand": "tv",
     "color": "#6941c6"
    }
   },
@@ -9755,6 +9964,7 @@
     "price": 2100000,
     "unit": "/bulan",
     "initials": "CR",
+    "brand": "tv",
     "color": "#1d2b6b"
    }
   },
@@ -9790,6 +10000,7 @@
     "price": 1950000,
     "unit": "/proyek",
     "initials": "DS",
+    "brand": "tv",
     "color": "#1d2b6b"
    }
   },
@@ -9824,6 +10035,7 @@
     "price": 1650000,
     "unit": "/bulan",
     "initials": "MP",
+    "brand": "tv",
     "color": "#0e7090"
    }
   },
@@ -9858,6 +10070,7 @@
     "price": 1650000,
     "unit": "/bulan",
     "initials": "MM",
+    "brand": "tv",
     "color": "#c72037"
    }
   },
@@ -9893,6 +10106,7 @@
     "price": 1800000,
     "unit": "/bulan",
     "initials": "OM",
+    "brand": "tv",
     "color": "#293780"
    }
   },
@@ -9928,6 +10142,7 @@
     "price": 1800000,
     "unit": "/bulan",
     "initials": "PK",
+    "brand": "tv",
     "color": "#0e7090"
    }
   },
@@ -9963,6 +10178,7 @@
     "price": 1800000,
     "unit": "/bulan",
     "initials": "UZ",
+    "brand": "tv",
     "color": "#0e7090"
    }
   },
@@ -9997,6 +10213,7 @@
     "price": 1050000,
     "unit": "/bulan",
     "initials": "MG",
+    "brand": "game",
     "color": "#293780"
    }
   },
@@ -10032,6 +10249,7 @@
     "price": null,
     "unit": "proyek",
     "initials": "MC",
+    "brand": "bpo",
     "color": "#c11574"
    }
   },
@@ -10066,6 +10284,7 @@
     "price": 2100000,
     "unit": "/bulan",
     "initials": "CO",
+    "brand": "transit",
     "color": "#475467"
    }
   },
@@ -10101,6 +10320,7 @@
     "price": 1200000,
     "unit": "/bulan",
     "initials": "PR",
+    "brand": "transit",
     "color": "#475467"
    }
   },
@@ -10135,6 +10355,7 @@
     "price": 1350000,
     "unit": "/bulan",
     "initials": "SS",
+    "brand": "sms",
     "color": "#475467"
    }
   },
@@ -10169,6 +10390,7 @@
     "price": 1950000,
     "unit": "/bulan",
     "initials": "MM",
+    "brand": "music",
     "color": "#0f6b5e"
    }
   },
@@ -10203,6 +10425,7 @@
     "price": 1500000,
     "unit": "/bulan",
     "initials": "RB",
+    "brand": "music",
     "color": "#c11574"
    }
   },
@@ -10237,6 +10460,7 @@
     "price": 8600000,
     "unit": "/link/bulan",
     "initials": "MM",
+    "brand": "transit",
     "color": "#b54708"
    }
   },
@@ -10271,6 +10495,7 @@
     "price": 240000,
     "unit": "/m²/bulan",
     "initials": "TM",
+    "brand": "property",
     "color": "#0e7090"
    }
   },
@@ -10305,6 +10530,7 @@
     "price": 1500000,
     "unit": "/bulan",
     "initials": "MV",
+    "brand": "voice",
     "color": "#0e7090"
    }
   },
@@ -10339,6 +10565,7 @@
     "price": 1500000,
     "unit": "/bulan",
     "initials": "MH",
+    "brand": "tv",
     "color": "#1d2b6b"
    }
   }

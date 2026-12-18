@@ -25,6 +25,7 @@ import {
 import { cardPrice, L1_FRIENDLY, PILLARS, TYPE_LABEL } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import type { Entity, ProductType } from "@/lib/types";
+import { BrandLogo } from "./brand-logo";
 import { Button, Card, cx } from "./ui";
 
 /* ---------------- urutan "paling sering ditawarkan" ---------------- */
@@ -84,20 +85,7 @@ export const L1_TINT: Record<string, string> = {
 /* ---------------- kartu produk ---------------- */
 
 export function ProductLogo({ e, size = "md" }: { e: Entity; size?: "sm" | "md" | "lg" }) {
-  return (
-    <span
-      className={cx(
-        "grid shrink-0 place-items-center font-bold text-white",
-        size === "sm" && "size-8 rounded-lg text-[11px]",
-        size === "md" && "size-10 rounded-xl text-sm",
-        size === "lg" && "size-16 rounded-2xl text-lg",
-      )}
-      style={{ background: e.card?.color ?? e.color }}
-      aria-hidden
-    >
-      {e.card?.initials ?? e.name.slice(0, 2).toUpperCase()}
-    </span>
-  );
+  return <BrandLogo e={e} size={size} />;
 }
 
 const TYPE_PILL: Record<ProductType, string> = {
@@ -357,15 +345,15 @@ export function ProductBrowser({
 
   const groups: { key: keyof F; title: string; opts: { v: string; l: string; n: number }[]; more?: number }[] = [];
   if (!scope) {
-    groups.push({ key: "pillar", title: "Business Pillar (L0)", opts: PILLARS.map((x) => ({ v: x.id, l: x.name, n: count("pillar", (e) => e.pillar === x.id) })) });
+    groups.push({ key: "pillar", title: "Business Pillar", opts: PILLARS.map((x) => ({ v: x.id, l: x.name, n: count("pillar", (e) => e.pillar === x.id) })) });
     const l1ids = [...new Set(items.map((e) => e.l1Id))];
-    groups.push({ key: "l1", title: "Kategori (L1)", opts: l1ids.map((id) => ({ v: id, l: L1_FRIENDLY[id], n: count("l1", (e) => e.l1Id === id) })) });
+    groups.push({ key: "l1", title: "Kategori", opts: l1ids.map((id) => ({ v: id, l: L1_FRIENDLY[id], n: count("l1", (e) => e.l1Id === id) })) });
   } else if (scope.level === "l0" || scope.level === "l1") {
     const kids = scope.level === "l0" ? scope.childIds : scope.childIds;
     const key: keyof F = scope.level === "l0" ? "l1" : "l2";
     groups.push({
       key,
-      title: scope.level === "l0" ? "Kategori (L1)" : "Sub-kategori (L2)",
+      title: scope.level === "l0" ? "Kategori" : "Sub-kategori",
       opts: kids.map((id) => ({
         v: id,
         l: scope.level === "l0" ? L1_FRIENDLY[id] : get(id)?.name ?? id,
